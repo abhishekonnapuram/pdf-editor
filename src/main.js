@@ -103,19 +103,18 @@ if ('launchQueue' in window) {
 // Four easy groups so people can find a tool: PDF, image, editing & design, AI.
 const PDF_CATS = ['organize', 'optimize', 'convert', 'edit', 'security', 'intel', 'workflows'];
 const AI_POWERED = ['remove-background', 'upscale-image', 'blur-face', 'ocr', 'translate', 'summarize', 'font-finder', 'image-hd', 'screenshot-to-template', 'image-to-layers', 'image-to-editable'];
-const EDITING = ['edit', 'photo-editor', 'edit-images', 'sign', 'meme-generator', 'crop-image', 'redact', 'forms'];
 const GROUPS = [
   { id: 'pdf', name: 'PDF tools', icon: 'page', color: 'var(--c-convert)', blurb: 'Merge, split, compress, convert, protect', has: (t) => PDF_CATS.includes(t.cat) && !t.server },
   { id: 'image', name: 'Image tools', icon: 'image', color: 'var(--c-image)', blurb: 'Compress, resize, remove background, passport & exam photos', has: (t) => t.cat === 'image' },
-  { id: 'design', name: 'Edit & Design', icon: 'pen', color: 'var(--c-design)', blurb: 'Edit PDFs and photos, resume builder, design posts', has: (t) => t.cat === 'design' || t.cat === 'photo' || EDITING.includes(t.id) },
-  { id: 'ai', name: 'AI tools', icon: 'ai', color: 'var(--c-ai)', blurb: 'Assistant, chat with PDF, translate, voice-over, speech to text', has: (t) => t.cat === 'ai' || AI_POWERED.includes(t.id) }
+  { id: 'design', name: 'Edit & Design', icon: 'pen', color: 'var(--c-design)', blurb: 'Design posts, photo, video and audio apps, resume and invoices', has: (t) => t.cat === 'design' || t.cat === 'photo' },
+  { id: 'ai', name: 'AI tools', icon: 'ai', color: 'var(--c-ai)', blurb: 'Assistant, chat with PDF, writer, voice-over, speech to text', has: (t) => t.cat === 'ai' }
 ];
 const groupTools = (g) => TOOLS.filter(g.has);
 const catName = (id) => (CATEGORIES.find((c) => c[0] === id) || [id, id])[1];
 
 /** The list of tools inside a menu: PDF tools are shown in columns by kind, the others as one list. */
 function menuList(g, onPick) {
-  const link = (t) => h('a', { href: toolUrl(t.id), onclick: onPick, style: { '--tc': CAT_COLOR[t.cat] } }, h('span', { class: 'mi', html: icon(t.icon) }), t.name);
+  const link = (t) => h('a', { href: toolUrl(t.id), onclick: onPick, style: { '--tc': CAT_COLOR[t.cat] } }, h('span', { class: 'mi', html: icon(t.icon) }), t.name, AI_POWERED.includes(t.id) && h('span', { class: 'aitag', title: 'Uses AI' }, 'AI'));
   if (g.id === 'pdf') return h('div', { class: 'megacols' }, PDF_CATS.map((c) => {
     const ts = TOOLS.filter((t) => t.cat === c && !t.server);
     return ts.length ? h('div', { class: 'megacol' }, h('div', { class: 'megah' }, catName(c)), ts.map(link)) : null;
@@ -162,7 +161,9 @@ function openMenu() {
       h('a', { href: toolUrl('exam-form-kit'), class: 'navexam', onclick: close }, h('span', { class: 'mi', html: icon('grad') }), 'Exam forms'),
       h('a', { href: toolUrl('invoice-generator'), class: 'navbill', onclick: close }, h('span', { class: 'mi', html: icon('invoice') }), 'Billing & invoices'),
       GROUPS.map((g) => h('details', { class: 'drawgroup' }, h('summary', {}, h('span', { class: 'mi', style: { '--tc': g.color }, html: icon(g.icon) }), g.name, h('span', { class: 'cnt' }, groupTools(g).length)), menuList(g, close))),
-      h('a', { href: '/', onclick: close }, 'All tools')));
+      h('a', { href: '/', onclick: close }, 'All tools'),
+      h('a', { href: '/about/', onclick: close }, 'About us'),
+      h('a', { href: '/about/#support', onclick: close }, 'Support us ☕')));
   document.addEventListener('keydown', esc);
   document.body.append(bg);
   bg.querySelector('a')?.focus();
@@ -180,7 +181,8 @@ function header() {
     h('a', { href: toolUrl('exam-form-kit'), class: 'navexam' }, 'Exam forms'),
     h('a', { href: toolUrl('resume-builder'), class: 'navresume' }, 'Resume builder'),
     h('a', { href: toolUrl('assistant'), class: 'navhot' }, 'AI Assistant'),
-    h('a', { href: '/' }, 'All tools'));
+    h('a', { href: '/', class: 'navall' }, 'All tools'),
+    h('a', { href: '/about/', class: 'navabout' }, 'About us'));
   document.addEventListener('click', (e) => { if (!nav.contains(e.target)) closeAll(); });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeAll(); });
   return h('header', { class: 'topbar' },
@@ -341,8 +343,7 @@ function home() {
       h('div', { class: 'cta' },
         h('a', { class: 'btn primary big', href: '#tools', onclick: (e) => { e.preventDefault(); document.getElementById('tools')?.scrollIntoView({ behavior: 'smooth' }); } }, 'Browse all tools'),
         h('a', { class: 'btn big glass', href: toolUrl('resume-builder') }, h('span', { html: icon('resume') }), 'Build your resume')),
-      h('a', { class: 'examband', href: toolUrl('exam-form-kit') }, h('span', { class: 'mi', html: icon('grad') }),
-        h('span', {}, h('b', {}, 'Filling an SSC, UPSC, NEET or bank form?'), ' Photo, signature and documents in the exact size, in 2 minutes'), h('span', { class: 'go' }, '→')),
+      useCases(),
       h('div', { class: 'popular' }, h('span', {}, 'Popular:'), ...[['edit', 'Edit PDF'], ['compress', 'Compress PDF'], ['pdf-to-word', 'PDF to Word'], ['remove-background', 'Remove background'], ['passport-photo', 'Passport photo'], ['resize-image', 'Resize image'], ['chat-pdf', 'Chat with PDF']]
         .map(([id, name]) => h('a', { href: toolUrl(id) }, name))),
       h('div', { class: 'badges' },
@@ -368,6 +369,12 @@ function home() {
       h('div', { class: 'ctaband' },
         h('div', {}, h('h2', {}, 'Your files never leave your device'), h('p', {}, 'No uploads, no accounts, no watermarks. Install EditSupreme and use it like any other app, even offline.')),
         h('a', { class: 'btn big light', href: toolUrl('edit') }, 'Start editing a PDF'))),
+    h('section', { class: 'wrap' },
+      h('div', { class: 'supportband' },
+        h('span', { class: 'sbcup', 'aria-hidden': 'true' }, '☕'),
+        h('div', {}, h('b', {}, 'Free for everyone, kept free by people like you'),
+          h('p', {}, 'No sign-up, no watermarks, no limits. If EditSupreme saved you time, a small UPI tip helps pay for hosting and new tools.')),
+        h('a', { class: 'btn', href: '/about/#support' }, 'Buy us a coffee'))),
     footer());
 }
 
@@ -388,7 +395,7 @@ function footer() {
       col('Image tools', ['compress-image', 'resize-image', 'remove-background', 'crop-image', 'convert-to-jpg']),
       col('AI & create', ['resume-builder', 'assistant', 'chat-pdf', 'translate', 'passport-photo', 'design-studio'])),
     h('div', { class: 'fbottom' }, `© ${new Date().getFullYear()} EditSupreme · Runs on your device`,
-      h('nav', { class: 'flegal', 'aria-label': 'About and legal' }, ...[['about', 'About'], ['contact', 'Contact'], ['privacy', 'Privacy Policy'], ['terms', 'Terms of Use']].map(([s, t]) => h('a', { href: `/${s}/` }, t)), h('a', { href: '/about/#support', class: 'fsupport' }, 'Support us ☕'))));
+      h('nav', { class: 'flegal', 'aria-label': 'About and legal' }, ...[['about', 'About'], ['contact', 'Contact'], ['privacy', 'Privacy Policy'], ['terms', 'Terms of Use']].map(([s, t]) => h('a', { href: `/${s}/` }, t)), h('a', { href: '/about/#support', class: 'fsupport' }, '☕ Buy us a coffee'))));
 }
 
 const FEATURE_COLORS = { install: 'var(--c-convert)', offline: 'var(--c-optimize)', shield: 'var(--accent)', workflow: 'var(--c-flow)' };
@@ -576,6 +583,8 @@ async function route() {
     // About, Contact, Privacy or Terms: the page's own text between the header and the footer.
     document.title = seoTitle;
     app.append(h('main', {}, seoEl), footer(), aiFab());
+    // Google Pay's link is tez:// on Android but gpay:// on iPhone.
+    if (/iPhone|iPad|iPod/.test(navigator.userAgent)) seoEl.querySelectorAll('a[data-app=gpay]').forEach((a) => { a.href = a.getAttribute('href').replace(/^tez:\/\//, 'gpay://'); });
     // A link to a part of the page (/about/#support) goes there.
     const target = /^#[\w-]+$/.test(location.hash) ? document.getElementById(location.hash.slice(1)) : null;
     if (target) requestAnimationFrame(() => target.scrollIntoView({ block: 'start' })); else window.scrollTo(0, 0);
@@ -586,6 +595,55 @@ async function route() {
   }
   showPageText();
   window.scrollTo(0, 0);
+}
+
+// ---------- Home: a slider of everyday jobs the tools do ----------
+const USE_CASES = [
+  ['exam-form-kit', 'grad', 'var(--c-optimize)', 'Filling an SSC, UPSC, NEET or bank form?', 'Photo, signature and documents in the exact size, in 2 minutes'],
+  ['compress', 'compress', 'var(--c-convert)', 'Form says “PDF under 200 KB”?', 'Compress your PDF to the size you need, text stays sharp'],
+  ['invoice-generator', 'invoice', 'var(--c-organize)', 'Running a shop or small business?', 'GST invoices, quotations and receipts as PDF, with UPI QR'],
+  ['resume-builder', 'resume', 'var(--c-design)', 'Applying for a job?', 'Build your resume and tailor it to the job description'],
+  ['passport-photo', 'passport', 'var(--c-image)', 'Need a passport or visa photo?', 'AI sets the right size and makes the background white'],
+  ['compress-image', 'image', 'var(--c-image)', 'Photo too big to upload?', 'Reduce it to 20 KB, 50 KB or any size, in JPG'],
+  ['remove-background', 'cutout', 'var(--c-photo)', 'Selling online or making a thumbnail?', 'Remove the background from any photo in one click'],
+  ['sign', 'sign', 'var(--c-security)', 'Need to sign a document?', 'Sign a PDF on your phone: no printing, no scanning'],
+  ['pdf-to-word', 'word', 'var(--c-convert)', 'Need to change text in a PDF?', 'Turn it into an editable Word file, layout kept'],
+  ['chat-pdf', 'chat', 'var(--c-ai)', 'Long PDF and no time to read it?', 'Ask it questions and get answers with page numbers'],
+  ['ai-voiceover', 'wave', 'var(--c-ai)', 'Making a video or presentation?', 'Turn your text into a natural voice-over, free'],
+  ['design-studio', 'palette', 'var(--c-design)', 'Need a poster or social media post?', 'Design it in minutes from ready-made templates']
+].filter(([id]) => TOOLS.some((t) => t.id === id));
+
+function useCases() {
+  const n = USE_CASES.length;
+  let i = 0, timer = null, paused = false;
+  const still = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  const slides = USE_CASES.map(([id, ic, color, title, text], k) =>
+    h('a', { class: 'examband ucslide', href: toolUrl(id), style: { '--uc': color }, role: 'group', 'aria-roledescription': 'slide', 'aria-label': `${k + 1} of ${n}`, tabindex: k ? -1 : 0, 'aria-hidden': k ? 'true' : 'false' },
+      h('span', { class: 'mi', html: icon(ic) }), h('span', {}, h('b', {}, title), ' ' + text), h('span', { class: 'go' }, '→')));
+  const track = h('div', { class: 'uctrack', 'aria-live': 'off' }, slides);
+  const dots = USE_CASES.map(([, , , title], k) => h('button', { type: 'button', class: 'ucdot', 'aria-label': 'Show: ' + title, onclick: () => { show(k); restart(); } }));
+  const show = (k) => {
+    i = (k + n) % n;
+    track.style.transform = `translateX(-${i * 100}%)`;
+    slides.forEach((sl, j) => { sl.setAttribute('aria-hidden', j === i ? 'false' : 'true'); sl.tabIndex = j === i ? 0 : -1; });
+    dots.forEach((d, j) => d.classList.toggle('on', j === i));
+  };
+  const tick = () => { if (!box.isConnected) return clearInterval(timer); if (!paused && !document.hidden) show(i + 1); };
+  const restart = () => { clearInterval(timer); if (!still) timer = setInterval(tick, 4500); };
+  const arrow = (dir, label, ic) => h('button', { type: 'button', class: 'ucarrow', 'aria-label': label, html: icon(ic), onclick: () => { show(i + dir); restart(); } });
+  const box = h('section', { class: 'usecases', 'aria-roledescription': 'carousel', 'aria-label': 'What you can do with EditSupreme' },
+    h('div', { class: 'ucview' }, track),
+    h('div', { class: 'ucnav' }, arrow(-1, 'Previous', 'left'), h('div', { class: 'ucdots' }, dots), arrow(1, 'Next', 'right')));
+  box.addEventListener('mouseenter', () => { paused = true; });
+  box.addEventListener('mouseleave', () => { paused = false; });
+  box.addEventListener('focusin', () => { paused = true; });
+  box.addEventListener('focusout', () => { paused = false; });
+  // Swipe on phones.
+  let x0 = null;
+  box.addEventListener('touchstart', (e) => { x0 = e.touches[0].clientX; paused = true; }, { passive: true });
+  box.addEventListener('touchend', (e) => { if (x0 != null) { const dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 40) { show(i + (dx < 0 ? 1 : -1)); restart(); } } x0 = null; paused = false; });
+  show(0); restart();
+  return box;
 }
 
 // Leaving a page with work on it (link, back button, closing the tab) asks first.

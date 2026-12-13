@@ -3,6 +3,24 @@
 All notable changes to EditSupreme, newest first. Versions follow `package.json`
 (major.minor.patch: a new minor version adds tools or features, a patch fixes or tweaks).
 
+## [1.8.0] – 2026-12-13
+
+### Added
+- **Use-case slider on the home page:** the exam form banner is now a slider of 12 everyday jobs, each opening its tool: exam forms, “PDF under 200 KB”, invoices for shops, resumes, passport photos, shrinking a photo to a size in KB, removing a background, signing a PDF, PDF to Word, chatting with a long PDF, voice-overs and posters.
+  - Changes every 4.5 seconds; stops while the mouse is over it or it has keyboard focus, and when the tab is hidden; does not move at all for people who turn off animations.
+  - Arrows, dots and swipe on phones; screen readers hear it as a carousel and only the shown slide can be tabbed to.
+- **Pay buttons under the QR code** on the About page: PhonePe, Google Pay, Paytm and “BHIM / other UPI app”, each opening that app on a phone with the same payment details as the QR code (Google Pay uses its iPhone link on iPhones; the last button shows every UPI app on the phone). They show on every screen; computers also get a note to scan the code with a phone instead.
+- **“Buy us a coffee” strip at the end of the home page** (“Free for everyone, kept free by people like you”) and a yellow “☕ Buy us a coffee” badge in the footer on every page, both going to the support section.
+- **About us in the menu:** in the desktop navbar and the phone menu, plus “Support us ☕” in the phone menu.
+
+### Changed
+- The desktop navbar no longer runs into the logo on smaller laptops: below 1260 px “All tools” is hidden (the logo and each menu’s “See all” go there), below 1170 px “AI Assistant” is hidden (the Ask AI button stays), and below 1100 px the menu button is used instead, as on phones.
+
+### Fixed
+- **Tools listed twice in the menus:** 19 tools (for example Remove background, Edit PDF, Crop image, Translate PDF) were in two menus at once, on desktop and in the phone menu. Each tool is now in one menu only, by its kind (PDF, image, edit & design, AI), and the home page counts add up to the real total (37 + 18 + 18 + 8 = 81).
+- AI-powered tools in the PDF, image and design menus now carry a small “AI” badge, so they are still easy to spot.
+- The “Edit & Design” and “AI tools” descriptions match what is in them now.
+
 ## [1.7.0] – 2026-12-13
 
 ### Added

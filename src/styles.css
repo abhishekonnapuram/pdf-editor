@@ -80,7 +80,9 @@ img, canvas { display: block; }
 .topnav { justify-content: flex-end; min-width: 0; }
 .topbar .menubtn { display: none; }
 .themebtn { border: 1px solid var(--line); flex: none; }
-@media (max-width: 760px) { .topnav { display: none; } .topbar .menubtn { display: inline-grid; flex: none; } .topbar { gap: 10px; } }
+@media (max-width: 1260px) { .topnav a.navall { display: none; } }
+@media (max-width: 1170px) { .topnav a.navhot { display: none; } }
+@media (max-width: 1100px) { .topnav { display: none; } .topbar .menubtn { display: inline-grid; flex: none; } .topbar { gap: 10px; } }
 .drawer-bg { position: fixed; inset: 0; z-index: 90; background: rgba(10, 14, 12, .45); animation: fadein .15s ease; }
 .drawer { position: absolute; inset: 0 auto 0 0; width: min(300px, 84vw); background: var(--surface); box-shadow: 0 0 40px rgba(0,0,0,.25); padding: 14px 12px max(14px, env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 2px; overflow-y: auto; animation: slidein .2s ease; }
 .drawer-head { display: flex; align-items: center; justify-content: space-between; padding: 0 4px 12px; margin-bottom: 6px; border-bottom: 1px solid var(--line); }
@@ -1205,3 +1207,53 @@ a.findtile { text-decoration: none; }
 .supportqr img { display: block; width: 236px; height: 236px; border-radius: 14px; background: #000; box-shadow: 0 6px 22px rgba(0, 0, 0, .18); }
 .supportqr figcaption { font-size: 13px; color: var(--muted); margin-top: 8px; font-weight: 600; }
 @media (max-width: 640px) { .supportbox { flex-direction: column-reverse; text-align: center; } .supportqr img { width: 220px; height: 220px; margin: 0 auto; } }
+
+/* Menus: AI-powered tools are marked, since each tool now appears in one menu only. */
+.aitag { margin-left: 6px; padding: 1px 6px; border-radius: 6px; font-size: 10.5px; font-weight: 800; letter-spacing: .3px; color: #fff; vertical-align: 1px;
+  background: linear-gradient(135deg, var(--c-ai), color-mix(in srgb, var(--c-ai) 55%, #ec4899)); }
+
+/* ---------- Home: use-case slider ---------- */
+.usecases { max-width: 640px; margin: 18px auto 0; }
+.ucview { overflow: hidden; border-radius: 14px; }
+.uctrack { display: flex; transition: transform .45s cubic-bezier(.4, 0, .2, 1); }
+.usecases .ucslide { flex: 0 0 100%; margin: 0; max-width: none; min-height: 66px;
+  background: color-mix(in srgb, var(--uc) 10%, var(--surface)); border-color: color-mix(in srgb, var(--uc) 35%, var(--line)); }
+.usecases .ucslide:hover { border-color: var(--uc); }
+.usecases .ucslide .mi { color: var(--uc); background: color-mix(in srgb, var(--uc) 16%, transparent); }
+.usecases .ucslide .go { color: var(--uc); }
+.ucnav { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 8px; }
+.ucdots { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
+.ucdot { width: 8px; height: 8px; padding: 0; border: 0; border-radius: 99px; background: color-mix(in srgb, var(--muted) 35%, transparent); cursor: pointer; transition: width .25s, background .25s; }
+.ucdot.on { width: 22px; background: var(--accent); }
+.ucarrow { width: 28px; height: 28px; display: grid; place-items: center; padding: 0; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); color: var(--muted); cursor: pointer; }
+.ucarrow:hover { color: var(--text); border-color: var(--muted); }
+.ucarrow svg { width: 15px; height: 15px; }
+@media (prefers-reduced-motion: reduce) { .uctrack { transition: none; } }
+/* Pay buttons under the QR: one per UPI app. They open the app on phones; computers also get a note to scan instead. */
+.upiapps { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 236px; margin: 12px auto 0; }
+.upiapp { display: flex; align-items: center; justify-content: center; min-height: 42px; padding: 6px 8px; border-radius: 10px; font-size: 13.5px; font-weight: 800;
+  text-align: center; line-height: 1.15; text-decoration: none; color: #fff !important; box-shadow: 0 2px 8px rgba(0, 0, 0, .12); transition: transform .12s, filter .12s; }
+.upiapp:hover { transform: translateY(-1px); filter: brightness(1.08); }
+.upi-phonepe { background: #5f259f; }
+.upi-gpay { background: #1a73e8; }
+.upi-paytm { background: #00b9f1; }
+.upi-upi { background: #0f7a3c; font-size: 12.5px; }
+.supportqr .upinote, .supportqr .upidesk { max-width: 236px; margin: 8px auto 0 !important; font-size: 12.5px; color: var(--muted); line-height: 1.4; }
+.supportqr .upidesk { display: none; font-weight: 600; }
+@media (hover: hover) and (pointer: fine) { .supportqr .upidesk { display: block; } }
+@media (max-width: 640px) { .upiapps { width: 240px; } }
+
+/* ---------- Support: home strip and footer badge ---------- */
+.supportband { display: flex; align-items: center; gap: 16px; margin: 8px 0 28px; padding: 18px 22px; border-radius: 16px;
+  background: linear-gradient(120deg, #fff7e8, #fdeedd); border: 1px solid #f2d6ad; color: #3b2a14; }
+.supportband .sbcup { font-size: 30px; line-height: 1; flex: none; }
+.supportband > div { flex: 1; min-width: 0; }
+.supportband b { font-size: 16.5px; }
+.supportband p { margin: 3px 0 0; font-size: 14px; color: #6b5233; }
+.supportband .btn { flex: none; background: #ffdd00; border-color: #e8c600; color: #1f1a00; font-weight: 800; }
+.supportband .btn:hover { background: #ffe433; }
+[data-theme="dark"] .supportband { background: linear-gradient(120deg, #2b2215, #2a1f12); border-color: #4d3a1d; color: #f5e6cf; }
+[data-theme="dark"] .supportband p { color: #d6c2a2; }
+@media (max-width: 640px) { .supportband { flex-direction: column; text-align: center; } }
+.flegal a.fsupport { padding: 3px 10px; border-radius: 99px; background: #ffdd00; color: #1f1a00 !important; font-weight: 700; text-decoration: none; }
+.flegal a.fsupport:hover { background: #ffe433; }

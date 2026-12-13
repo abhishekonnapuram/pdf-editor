@@ -47,12 +47,20 @@ export const INFO_PAGES = [
   <div class="supporttext">
     <h3 id="support-title">☕ Buy us a coffee</h3>
     <p>If EditSupreme saved you time, money or a last-minute panic, you can help keep it free for everyone. Any amount helps, even ₹50 pays for a cup of coffee and a little more server time.</p>
-    <p class="supportsteps"><b>How:</b> open any UPI app (PhonePe, Google Pay, Paytm, BHIM or your bank's app), scan the code and enter any amount you like. On your phone? Take a screenshot and use “scan from gallery” in your UPI app.</p>
+    <p class="supportsteps"><b>How:</b> open any UPI app (PhonePe, Google Pay, Paytm, BHIM or your bank's app), scan the code and enter any amount you like. On your phone? Just tap your app’s button under the code.</p>
     <p class="seomuted">Support is completely optional and voluntary. Every tool stays free whether you pay or not; you do not get extra features, and payments are not refundable or tax deductible. Thank you! 🙏</p>
   </div>
   <figure class="supportqr">
     <img src="/support-upi-qr.png" width="296" height="296" alt="UPI QR code to support EditSupreme" loading="lazy">
     <figcaption>Scan with any UPI app</figcaption>
+    <div class="upiapps" aria-label="Pay with a UPI app">
+      <a class="upiapp upi-phonepe" data-app="phonepe" href="phonepe://pay?pa=abhisupreem@ybl&amp;pn=ONNAPURAM%20%20ABHISHEK&amp;mc=0000&amp;mode=02&amp;purpose=00&amp;x_meta=HnTtFuxf1qNR6ToVvMXo0Q" rel="nofollow">PhonePe</a>
+      <a class="upiapp upi-gpay" data-app="gpay" href="tez://upi/pay?pa=abhisupreem@ybl&amp;pn=ONNAPURAM%20%20ABHISHEK&amp;mc=0000&amp;mode=02&amp;purpose=00&amp;x_meta=HnTtFuxf1qNR6ToVvMXo0Q" rel="nofollow">Google Pay</a>
+      <a class="upiapp upi-paytm" data-app="paytm" href="paytmmp://pay?pa=abhisupreem@ybl&amp;pn=ONNAPURAM%20%20ABHISHEK&amp;mc=0000&amp;mode=02&amp;purpose=00&amp;x_meta=HnTtFuxf1qNR6ToVvMXo0Q" rel="nofollow">Paytm</a>
+      <a class="upiapp upi-upi" data-app="upi" href="upi://pay?pa=abhisupreem@ybl&amp;pn=ONNAPURAM%20%20ABHISHEK&amp;mc=0000&amp;mode=02&amp;purpose=00&amp;x_meta=HnTtFuxf1qNR6ToVvMXo0Q" rel="nofollow">BHIM / other UPI app</a>
+    </div>
+    <p class="upinote">Tap your app, then enter any amount you like.</p>
+    <p class="upidesk">These buttons open the app on a phone. On a computer, scan the code with your phone.</p>
   </figure>
 </section>
 
