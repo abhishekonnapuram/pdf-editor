@@ -41,7 +41,8 @@ const mods = {
   resume: () => import('./resume/editor.js'),
   fontpairs: () => import('./fontpairs.js'),
   aiplus: () => import('./aiplus.js'),
-  admaker: () => import('./admaker.js')
+  admaker: () => import('./admaker.js'),
+  examkit: () => import('./examkit.js')
 };
 
 const T = (id, name, desc, cat, icon, mod, extra = {}) => ({ id, name, desc, cat, icon, mod, ...extra });
@@ -64,6 +65,7 @@ export const TOOLS = [
   T('soundcraft', 'SoundCraft', 'Audio workstation (DAW): record, arrange, mix and edit music, voice-overs and podcasts.', 'photo', 'workflow', 'crafts', { tag: 'New' }),
   T('pdfcraft', 'PdfCraft', 'A full PDF reader and editor app: read, annotate, edit and search PDFs.', 'photo', 'page', 'crafts', { tag: 'New' }),
   T('design-studio', 'Design Studio', 'Create social posts, ads, YouTube thumbnails, banners, posters and business cards with templates, fonts, icons, brand kit and one-click resize.', 'design', 'stamp', 'design', { tag: 'New' }),
+  T('exam-form-kit', 'Exam Form Kit', 'Every file an exam or job form asks for, in the exact pixels, KB and format: photo, signature, thumb impression, declaration, photo with signature below and documents. Presets for SSC, UPSC, NEET, IBPS and more, or paste the rules from the notice.', 'image', 'grad', 'examkit', { tag: 'New', boost: /\b(exam|ssc|upsc|neet|jee|cuet|ibps|sbi|rrb|railway|bank exam|application form|job form|govt form|sarkari|signature|thumb|declaration|photo (size|in kb|kb)|photo and sign|form)/, keys: 'exam form, application form, sarkari form, govt job form, recruitment form, ssc photo, upsc photo, neet photo, ibps photo, rrb signature, photo and signature resize, signature 20kb, photo 50kb, thumb impression, handwritten declaration, photo with signature below, document size for form, student' }),
   T('exam-photo', 'Exam photo & signature', 'Make your photo and signature ready for SSC, UPSC, IBPS, NEET and other online forms: exact pixels and KB in one click.', 'image', 'camera', 'more', { tag: 'New', keys: 'photo resize for form, signature resize, ssc photo, upsc photo, ibps photo, neet photo, 20kb, 50kb' }),
   T('id-card-print', 'ID card print', 'Put the front and back of an Aadhaar, PAN, voter ID or any card on one A4 page at real card size, ready to print.', 'image', 'idcard', 'more', { tag: 'New', keys: 'aadhaar print, aadhar card print, pan card print, id card front back, card print a4' }),
   T('collage-maker', 'Collage maker', 'Put several photos together in a grid or rows for Instagram, WhatsApp status or print.', 'image', 'collage', 'more', { tag: 'New', keys: 'photo collage, photo grid, combine photos' }),

@@ -80,7 +80,8 @@ export const SLUGS = {
   'ai-video-ad': 'ai-video-ad-maker',
   'ai-writer': 'ai-writer',
   'ai-voiceover': 'ai-voice-over',
-  'smart-crop': 'smart-crop-social-media-sizes'
+  'smart-crop': 'smart-crop-social-media-sizes',
+  'exam-form-kit': 'exam-form-kit'
 };
 
 /** The tool's page address, e.g. "/merge-pdf/" (or the in-app address when it has no page). */
@@ -95,5 +96,6 @@ export const EXTRA_SLUGS = {
   'tailor-resume-to-job-description': 'resume-builder',
   'resume-checker': 'resume-builder',
   'white-background-photo': 'remove-background',
-  'subtitle-generator': 'audio-to-text'
+  'subtitle-generator': 'audio-to-text',
+  'photo-with-signature-below': 'exam-form-kit'
 };

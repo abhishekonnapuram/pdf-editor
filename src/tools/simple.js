@@ -172,7 +172,7 @@ export const ops = {
 };
 
 // Try stronger and stronger settings until the PDF fits under maxBytes.
-async function compressToSize(bytes, maxBytes, o, ctx) {
+export async function compressToSize(bytes, maxBytes, o, ctx) {
   if (bytes.length <= maxBytes) return { bytes, note: 'It was already small enough, so it was kept as it was.' };
   let best = bytes;
   const steps = [[2400, 0.8], [1800, 0.68], [1400, 0.58], [1100, 0.48], [900, 0.4], [700, 0.32], [520, 0.25]];

@@ -500,6 +500,17 @@ Object.assign(CONTENT, {
       ['Can I make a quotation or proforma invoice?', 'Yes. Choose the document type: tax invoice, invoice, quotation, proforma invoice, bill of supply or receipt.'],
       ['Where are my business details saved?', 'Only in your own browser. Nothing is sent to us.']]
   },
+  'exam-form-kit': {
+    t: 'Exam Form Photo, Signature & Documents Resizer – SSC, UPSC, NEET, IBPS',
+    d: 'Make your photo, signature, thumb impression, declaration and documents match any exam or job form: exact pixels, KB and JPG or PDF. Free, no upload.',
+    i: 'Online exam and job forms reject files that are a few KB too big or a few pixels off. Pick your exam (bank exams, SSC, Railways, UPSC, NEET, JEE, CUET) or paste the rules from the recruitment notice, then add your files. Each one is fixed as soon as you add it: the photo is centred on your face (with a white background if you want), the signature is cleaned to dark ink on white paper, and every file is resized and fitted into the KB range in JPG. Certificates and mark sheets become one PDF or JPG under the size limit. It can also join your photo and signature into one picture with the signature below, print passport-size photos, check a file you already made, and download everything at once. Nothing is uploaded.',
+    s: ['Choose your exam, or paste the photo and signature rules from the notice.', 'Add your photo, signature and other files (or take them with your phone camera). Each is fixed at once and marked ✅ Ready.', 'Download all the files in one ZIP, named and ready to upload, or print passport-size photos.'],
+    q: [['Which exams does it know?', 'Bank exams (IBPS PO, Clerk and RRB, SBI, RBI), SSC, Railways (RRB), UPSC and NTA exams (NEET UG, JEE Main, CUET). For any other form, paste the rules from its notice or type the sizes on each card.'],
+      ['Are the sizes always right?', 'They come from recent notices, but each notice can change them. Check the sizes on each card against your notice and change any that differ; the files are made again straight away.'],
+      ['Can it put my signature below my photo?', 'Yes. Add “Photo with signature below”: it uses your photo and signature, and you can add your name and date under the signature.'],
+      ['Why is there no photo card for SSC or Railways?', 'Their forms now take your photo live with the webcam or phone camera, so it cannot be uploaded. Only the signature is needed.'],
+      ['Can I make a PDF under 200 KB from photos of my certificates?', 'Yes. Add the photos or PDFs to Documents, choose PDF and the largest size, and tick “Put all files into one PDF” if the form wants one file.']]
+  },
   'resume-builder': {
     t: 'Free Resume Builder & Editor – Edit Your Old Resume Online',
     d: 'Make or edit your resume free: import PDF, Word or a photo, 12 templates, and AI that tailors it to a job description without inventing facts. Download PDF and Word.',
@@ -706,6 +717,16 @@ export const EXTRA = [
       ['Can I do many photos at once?', 'Yes. Add several pictures and each one gets a white background.']]
   },
   {
+    slug: 'photo-with-signature-below', tool: 'exam-form-kit',
+    t: 'Photo with Signature Below – Join Photo and Signature, Free',
+    d: 'Join your passport photo and signature into one picture with the signature below, in the exact pixels and KB your form asks for. Free, no upload.',
+    h: 'Make a photo with your signature below it',
+    i: 'Some exam, admission and job forms ask for one picture with your photo on top and your signature underneath. Add your photo and a picture of your signature: the kit centres your face, cleans the signature to dark ink on white, joins them, and fits the picture into the pixels and KB the form asks for. You can add your name and date under the signature, draw a line or a border, and print passport-size copies.',
+    s: ['Add your photo and a photo or scan of your signature.', 'Set the size and file size from your form on the “Photo with signature below” card.', 'Download the JPG, or make a print sheet of passport-size copies.'],
+    q: [['Can I add my name and date?', 'Yes. Type them on the card and they are printed under the signature.'],
+      ['My signature photo has a grey background. Is that a problem?', 'No. “Clean up” turns the paper white and the ink dark before the signature is joined to the photo.']]
+  },
+  {
     slug: 'subtitle-generator', tool: 'audio-to-text',
     t: 'Free Subtitle Generator – SRT and VTT from Video, AI',
     d: 'Make subtitles (SRT or VTT) from any video or audio in 20+ languages, including Hindi, Telugu and Tamil, with Whisper AI on your device. Free, no upload.',
@@ -734,6 +755,8 @@ export const HOME = {
       links: ['edit', 'merge', 'split', 'compress', 'pdf-to-word', 'word-to-pdf', 'pdf-to-jpg', 'jpg-to-pdf', 'sign', 'protect', 'ocr', 'scan'] },
     { h: 'Image and photo tools', p: 'Compress, resize, crop, rotate and convert pictures (JPG, PNG, WEBP, HEIC). Remove or replace a background with AI, enlarge small photos 2× or 4× with AI, blur faces, add a watermark, make a collage or a meme, and copy the text out of any picture.',
       links: ['compress-image', 'resize-image', 'crop-image', 'convert-to-jpg', 'remove-background', 'upscale-image', 'photo-editor', 'collage-maker', 'image-to-text', 'blur-face'] },
+    { h: 'Exam and job forms', p: 'The Exam Form Kit makes every file a form asks for in the exact pixels, KB and format: photo, signature, thumb impression, handwritten declaration, photo with signature below, and certificates as one PDF under the size limit. Pick SSC, UPSC, NEET, IBPS or Railways, or paste the rules from the notice.',
+      links: [['exam-form-kit', 'Exam Form Kit'], 'exam-photo'] },
     { h: 'Passport, ID and exam photos', p: 'Make passport and visa photos for India, the USA, the UK, Schengen, Canada and more: the AI finds your face, sets the right size and replaces the background. Resize your photo and signature to the exact size and file size that exam and job forms (SSC, UPSC, NEET, IBPS…) ask for, and print ID cards on A4.',
       links: ['passport-photo', 'exam-photo', 'id-card-print'] },
     { h: 'Resume builder', p: 'Write a new resume or import your old one from PDF, Word or a photo. Pick from 12 templates, drag sections into any order, and get a check for missing details and weak wording. Paste a job description to see the keywords you are missing, and let AI rewrite your resume for that job using only facts that are already in it. Download as PDF or Word.',

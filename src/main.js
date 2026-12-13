@@ -159,6 +159,7 @@ function openMenu() {
         h('button', { class: 'iconbtn', type: 'button', 'aria-label': 'Close menu', html: icon('x'), onclick: close })),
       h('a', { href: toolUrl('assistant'), class: 'navhot', onclick: close }, 'AI Assistant'),
       h('a', { href: toolUrl('resume-builder'), class: 'navresume', onclick: close }, h('span', { class: 'mi', html: icon('resume') }), 'Resume builder'),
+      h('a', { href: toolUrl('exam-form-kit'), class: 'navexam', onclick: close }, h('span', { class: 'mi', html: icon('grad') }), 'Exam forms'),
       GROUPS.map((g) => h('details', { class: 'drawgroup' }, h('summary', {}, h('span', { class: 'mi', style: { '--tc': g.color }, html: icon(g.icon) }), g.name, h('span', { class: 'cnt' }, groupTools(g).length)), menuList(g, close))),
       h('a', { href: '/', onclick: close }, 'All tools')));
   document.addEventListener('keydown', esc);
@@ -175,6 +176,7 @@ function header() {
         h('div', { class: 'mega' + (g.id === 'pdf' ? ' wide' : '') }, h('div', { class: 'megatitle' }, g.name, h('a', { href: '/', onclick: () => { filter = 'g:' + g.id; closeAll(); setTimeout(() => document.getElementById('tools')?.scrollIntoView({ behavior: 'smooth' }), 300); } }, 'See all ' + groupTools(g).length + ' →')), menuList(g, closeAll)));
       return box;
     }),
+    h('a', { href: toolUrl('exam-form-kit'), class: 'navexam' }, 'Exam forms'),
     h('a', { href: toolUrl('resume-builder'), class: 'navresume' }, 'Resume builder'),
     h('a', { href: toolUrl('assistant'), class: 'navhot' }, 'AI Assistant'),
     h('a', { href: '/' }, 'All tools'));
@@ -238,7 +240,7 @@ function rankTools(q) {
   const qs = words.map((w) => SAME[w] || w).join(' '); // the same search in the words tools use (jpeg → jpg)
   return TOOLS.filter((t) => !t.server && matches(t, ql)).map((t) => {
     const n = t.name.toLowerCase();
-    const score = (n === ql || n === qs ? 100 : 0) + (n.startsWith(ql) || n.startsWith(qs) ? 50 : 0) + (n.includes(ql) || n.includes(qs) ? 30 : 0) + (phrase(t, ql) || phrase(t, qs) ? 20 : 0) + words.filter((w) => hasWord(n, w)).length * 8;
+    const score = (n === ql || n === qs ? 100 : 0) + (n.startsWith(ql) || n.startsWith(qs) ? 50 : 0) + (n.includes(ql) || n.includes(qs) ? 30 : 0) + (phrase(t, ql) || phrase(t, qs) ? 20 : 0) + words.filter((w) => hasWord(n, w)).length * 8 + (t.boost?.test(ql) ? 60 : 0);
     return [score, t];
   }).sort((a, b) => b[0] - a[0]).map(([, t]) => t);
 }
@@ -321,7 +323,9 @@ function home() {
   const finder = h('div', { class: 'finder' }, GROUPS.map((g) => h('button', { type: 'button', class: 'findtile', style: { '--tc': g.color }, onclick: () => { filter = 'g:' + g.id; query = ''; const s = document.querySelector('.hero .search input'); if (s) s.value = ''; draw(); document.getElementById('tools')?.scrollIntoView({ behavior: 'smooth' }); } },
     h('span', { class: 'ticon', html: icon(g.icon) }), h('span', { class: 'ft' }, h('b', {}, g.name), h('span', {}, g.blurb)), h('span', { class: 'fc' }, groupTools(g).length + ' tools →'))),
     h('a', { class: 'findtile', href: toolUrl('resume-builder'), style: { '--tc': 'var(--c-design)' } },
-      h('span', { class: 'ticon', html: icon('resume') }), h('span', { class: 'ft' }, h('b', {}, 'Resume builder'), h('span', {}, 'Write, check and tailor your resume to a job')), h('span', { class: 'fc' }, 'Open →')));
+      h('span', { class: 'ticon', html: icon('resume') }), h('span', { class: 'ft' }, h('b', {}, 'Resume builder'), h('span', {}, 'Write, check and tailor your resume to a job')), h('span', { class: 'fc' }, 'Open →')),
+    h('a', { class: 'findtile', href: toolUrl('exam-form-kit'), style: { '--tc': 'var(--c-optimize)' } },
+      h('span', { class: 'ticon', html: icon('grad') }), h('span', { class: 'ft' }, h('b', {}, 'Exam & job forms'), h('span', {}, 'Photo, signature, photo + signature and documents in the exact size')), h('span', { class: 'fc' }, 'Open →')));
   draw();
   const isStandalone = matchMedia('(display-mode: standalone)').matches;
   return h('main', {},
@@ -334,6 +338,8 @@ function home() {
       h('div', { class: 'cta' },
         h('a', { class: 'btn primary big', href: '#tools', onclick: (e) => { e.preventDefault(); document.getElementById('tools')?.scrollIntoView({ behavior: 'smooth' }); } }, 'Browse all tools'),
         h('a', { class: 'btn big glass', href: toolUrl('resume-builder') }, h('span', { html: icon('resume') }), 'Build your resume')),
+      h('a', { class: 'examband', href: toolUrl('exam-form-kit') }, h('span', { class: 'mi', html: icon('grad') }),
+        h('span', {}, h('b', {}, 'Filling an SSC, UPSC, NEET or bank form?'), ' Photo, signature and documents in the exact size, in 2 minutes'), h('span', { class: 'go' }, '→')),
       h('div', { class: 'popular' }, h('span', {}, 'Popular:'), ...[['edit', 'Edit PDF'], ['compress', 'Compress PDF'], ['pdf-to-word', 'PDF to Word'], ['remove-background', 'Remove background'], ['passport-photo', 'Passport photo'], ['resize-image', 'Resize image'], ['chat-pdf', 'Chat with PDF']]
         .map(([id, name]) => h('a', { href: toolUrl(id) }, name))),
       h('div', { class: 'badges' },
@@ -361,6 +367,9 @@ function home() {
         h('a', { class: 'btn big light', href: toolUrl('edit') }, 'Start editing a PDF'))),
     footer());
 }
+
+// Tools students use for forms: they point to the Exam Form Kit.
+const EXAM_RELATED = ['passport-photo', 'exam-photo', 'compress-image', 'compress', 'resize-image', 'convert-to-jpg', 'jpg-to-pdf', 'id-card-print', 'crop-image', 'scan'];
 
 const FLOATERS = [['merge', 'organize'], ['sign', 'edit'], ['image', 'image'], ['compress', 'optimize'], ['lock', 'security'], ['word', 'convert']];
 const stat = (n, label) => h('div', { class: 'stat' }, h('b', {}, n), h('span', {}, label));
@@ -390,6 +399,7 @@ async function toolPage(id) {
   main.append(h('a', { class: 'back', href: '/', html: icon('left') + ' All tools' }),
     h('div', { class: 'toolhead', style: { '--tc': CAT_COLOR[meta.cat] } }, h('div', { class: 'ticon lg', html: icon(meta.icon) }),
       h('div', {}, h('h1', {}, meta.name), h('p', {}, meta.desc))));
+  if (EXAM_RELATED.includes(id)) main.append(h('a', { class: 'examhint', href: toolUrl('exam-form-kit') }, h('span', { html: icon('grad') }), 'Filling an exam or job form? Make your photo, signature and documents all at once in the ', h('b', {}, 'Exam Form Kit'), ' →'));
   const body = h('div');
   main.append(body);
   body.append(h('p', { class: 'status' }, 'Loading tool…'));

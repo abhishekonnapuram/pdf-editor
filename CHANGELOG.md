@@ -3,6 +3,24 @@
 All notable changes to EditSupreme, newest first. Versions follow `package.json`
 (major.minor.patch: a new minor version adds tools or features, a patch fixes or tweaks).
 
+## [1.6.0] – 2026-12-13
+
+### Added
+- **Exam Form Kit** (`/exam-form-kit/`): every file an exam or job form asks for, on one page.
+  - Step 1: pick the exam. Presets for bank exams (IBPS, SBI, RBI), SSC, Railways (RRB), UPSC and NTA (NEET, JEE Main, CUET), plus "Other form". Each preset says what the form needs and reminds students to check the sizes against their notice.
+  - Or paste the rules from the notice: sizes in pixels, cm, mm or inches, KB or MB ranges, "maximum 1 MB" and the PDF/JPG format are read into the cards.
+  - Step 2: one card per file: photo, signature, left thumb impression, handwritten declaration, postcard-size photo, photo with signature below, and documents. Each file is fixed as soon as it is added and marked ✅ Ready or ⚠ with its real pixels, KB and format.
+  - Photo: face centring (AI), optional white background (AI), optional name and date.
+  - Signature, thumb and declaration: clean to white paper and dark ink, trimmed to the ink.
+  - Files are fitted into the KB range in JPG (padded when the form wants a bigger file).
+  - Documents: pictures and PDFs into one PDF, or separate PDFs or JPGs, under a size limit.
+  - Camera button on each card, and "Check my file" to test a file the student already made (with "Fix it").
+  - **Photo with signature below**: built from the photo and signature cards; signature part 20/25/30%, line, border, name and date.
+  - Step 3: download all as one ZIP (photo.jpg, signature.jpg, …) or each file; print sheet of passport-size copies (photo or photo with signature) on 4 × 6 in or A4 paper.
+- New page `/photo-with-signature-below/` that opens the kit ready for a photo with signature.
+- Where to find it: "Exam forms" in the desktop menu and the phone menu, a banner under the home page buttons, an "Exam & job forms" tile, an "Exam and job forms" part in the home page text, and a note on related tools (passport photo, exam photo, compress, resize, convert to JPG, JPG to PDF, ID card print, crop, scan).
+- Search: exam names (SSC, UPSC, NEET, IBPS, RRB…), "form", "photo size", "thumb" and "declaration" find the kit first.
+
 ## [1.5.0] – 2026-12-13
 
 ### Added

@@ -19,7 +19,7 @@ const EXAMS = [
 ];
 
 // JPEG comment blocks add bytes without changing the picture (for forms that also have a minimum size).
-async function padJpeg(blob, target) {
+export async function padJpeg(blob, target) {
   const b = new Uint8Array(await blob.arrayBuffer());
   let need = target - b.length + 64;
   if (need <= 0) return blob;
@@ -36,7 +36,7 @@ async function padJpeg(blob, target) {
 }
 
 // Signature photos: plain white paper and dark, even ink.
-function cleanSignature(c) {
+export function cleanSignature(c) {
   const g = c.getContext('2d', { willReadFrequently: true });
   const img = g.getImageData(0, 0, c.width, c.height), d = img.data;
   let sum = 0;
@@ -53,7 +53,7 @@ function cleanSignature(c) {
 }
 
 // Fill the w×h frame from the picture: crop (keeping the top, where the head is) or fit with white bars.
-function frame(src, w, hh, fit, topBias = 0.3) {
+export function frame(src, w, hh, fit, topBias = 0.3) {
   const c = newCanvas(w, hh), g = c.getContext('2d');
   g.fillStyle = '#fff'; g.fillRect(0, 0, w, hh);
   g.imageSmoothingQuality = 'high';
@@ -71,7 +71,7 @@ function frame(src, w, hh, fit, topBias = 0.3) {
   return c;
 }
 
-function nameStrip(c, name, date) {
+export function nameStrip(c, name, date) {
   const lines = [name, date].filter((s) => s && s.trim());
   if (!lines.length) return c;
   const fs = Math.max(9, Math.round(c.height * 0.065)), strip = Math.round(fs * 1.3 * lines.length + fs * 0.5);
