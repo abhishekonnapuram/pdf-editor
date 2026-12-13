@@ -502,12 +502,13 @@ Object.assign(CONTENT, {
   },
   'resume-builder': {
     t: 'Free Resume Builder & Editor – Edit Your Old Resume Online',
-    d: 'Make a new resume or edit your old one: import PDF, Word or a photo, pick from 12 templates, drag to reorder, check it, download PDF and Word.',
-    i: 'Build a resume from scratch or bring in the one you already have. Import a PDF, Word file or even a photo of your old resume and it is sorted into editable sections. Like a design you saw? Upload a picture of it and EditSupreme sets up the closest layout, colour, fonts and photo style. Drag sections and entries into any order, hide or rename them, add your own sections, and switch between 12 templates with a live preview. The checker points out missing details, weak wording and spelling slips, and shows which keywords from a job description you are missing. Download as PDF, Word or ATS-friendly plain text. Everything stays in your browser.',
-    s: ['Start a new resume, or press “Import old resume” and choose your PDF, Word file or photo.', 'Edit the text, drag sections into the order you want, and pick a template, colour and font in Design.', 'Open “Check & improve” to fix problems, then download PDF or Word.'],
+    d: 'Make or edit your resume free: import PDF, Word or a photo, 12 templates, and AI that tailors it to a job description without inventing facts. Download PDF and Word.',
+    i: 'Build a resume from scratch or bring in the one you already have. Import a PDF, Word file or even a photo of your old resume and it is sorted into editable sections. Like a design you saw? Upload a picture of it and EditSupreme sets up the closest layout, colour, fonts and photo style. Drag sections and entries into any order, hide or rename them, add your own sections, and switch between 12 templates with a live preview. The checker points out missing details, weak wording and spelling slips. Paste a job description and it shows the keywords you are missing, then AI can rewrite your summary and points for that job, using only facts already in your resume, and save it as a separate copy. Download as PDF, Word or ATS-friendly plain text. Everything stays in your browser.',
+    s: ['Start a new resume, or press “Import old resume” and choose your PDF, Word file or photo.', 'Edit the text, drag sections into the order you want, and pick a template, colour and font in Design.', 'Open “Check & improve”, paste the job description and press “Rewrite my resume for this job”.', 'Review the changes, save them as a copy for that job, and download PDF or Word.'],
     q: [['Can I edit a resume I already have?', 'Yes. Import a PDF, Word (.docx) file or a photo of it. The text is read on your device and placed into editable sections. Check each section afterwards, because no reader is perfect.'],
       ['Can it copy the design of another resume?', 'Upload a picture of a resume you like with “Match a design”. It detects the layout (sidebar, header band, columns), colour, fonts and photo style and applies the closest of our templates. For an exact copy of one page, use Image to editable.'],
-      ['Do I need AI or an account?', 'No. Importing, checking and all the templates work with built-in rules on your device. If your browser has its own built-in AI (recent Chrome or Edge), extra buttons can improve your points and write a summary, still on your device.'],
+      ['Can AI tailor my resume to a job description?', 'Yes. Paste the job description in “Check & improve” and press “Rewrite my resume for this job”. Your summary and points are reworded for that job and the most relevant points move up. Every change is checked so it never adds skills, tools or numbers you did not write, and you see each one before it is used.'],
+      ['Do I need an account?', 'No. Everything works without sign-up. The AI runs on your device: the browser’s built-in AI in recent Chrome or Edge, or a free open model (Qwen3.5) that downloads once, about 550 MB. Your resume is never uploaded.'],
       ['Is it ATS friendly?', 'Yes. The PDF has real, selectable text, and the ATS plain template, Word file and .txt export are one simple column that tracking systems read well.'],
       ['Can I keep several versions?', 'Yes. Make as many resumes as you like, duplicate one to tailor it for another job, and switch between them. They are saved in this browser only.'],
       ['Is it really free, with no watermark?', 'Yes, download as many times as you like.']]
@@ -672,6 +673,47 @@ export const EXTRA = [
     s: ['Choose your photo or signature.', 'Type the width and height in pixels from the form’s instructions.', 'Tick “Also keep the file under a size”, type the KB limit, then resize and download.'],
     q: [['What if I need a passport-style photo with a white background?', 'Use the Passport photo tool, which also replaces the background and sizes your face to the rules.'],
       ['Will my face look stretched?', 'Choose “Crop to fill the exact size” or “Fit inside”, so nothing is stretched.']]
+  },
+  {
+    slug: 'tailor-resume-to-job-description', tool: 'resume-builder',
+    t: 'Tailor Your Resume to a Job Description with AI – Free',
+    d: 'Paste a job description and AI rewrites your resume for that job, using only facts already in it. See missing keywords, review every change, download PDF or Word.',
+    h: 'Tailor your resume to a job description',
+    i: 'Recruiters and applicant tracking systems look for the words in the job advert. Paste the job description and EditSupreme shows which of its keywords your resume is missing, then AI rewrites your summary and each job and project point for that role and moves the most relevant points to the top. Every rewrite is checked so it never adds a skill, tool, number or title you did not write, and you see each change side by side before it is used. Save it as a separate copy for that job and keep your original as it is.',
+    s: ['Open the Resume builder and import your resume (PDF, Word or a photo), or write one.', 'Go to “Check & improve”, paste the job description, and press “Rewrite my resume for this job”.', 'Review the changes, tick the missing keywords you really have, save it as a copy for that job and download PDF or Word.'],
+    q: [['Will the AI make things up?', 'No. Each rewritten point is checked against your original: if it adds a number, skill, tool or rank you did not write, it is rejected and your own wording is kept.'],
+      ['Is my resume uploaded?', 'No. The AI runs in your browser (the built-in AI in recent Chrome or Edge, or a free open model that downloads once), so your resume stays on your device.'],
+      ['Can I keep one resume per job?', 'Yes. “Save as a copy for this job” makes a new resume named after the role, and your original stays unchanged.']]
+  },
+  {
+    slug: 'resume-checker', tool: 'resume-builder',
+    t: 'Free Resume Checker – Score, Keywords & ATS Tips',
+    d: 'Check your resume for free: a score out of 100, missing details, weak wording, spelling slips and the job keywords you are missing. Fix it and download PDF or Word.',
+    h: 'Check your resume for free',
+    i: 'Import your resume from PDF, Word or a photo and open “Check & improve”. You get a score out of 100 and a list of what to fix: missing contact details, points without results, weak or repeated words, spelling slips and pages that run too long. Paste a job description to see which of its keywords your resume does not mention yet. Switch to the ATS plain template for a simple one-column layout that tracking systems read well.',
+    s: ['Open the Resume builder and press “Import old resume” to bring in your PDF, Word file or photo.', 'Open “Check & improve” to see your score and what to fix, and paste a job description to check keywords.', 'Fix the points it lists and download PDF, Word or plain text.'],
+    q: [['Is it ATS friendly?', 'Yes. The PDF has real, selectable text, and the ATS plain template, Word file and .txt export are one simple column that tracking systems read well.'],
+      ['Do I need an account?', 'No. Everything works without sign-up, and your resume is saved only in your browser.']]
+  },
+  {
+    slug: 'white-background-photo', tool: 'remove-background',
+    t: 'Change Photo Background to White – Free, Online',
+    d: 'Make the background of any photo plain white in one click, for product photos, profile pictures and forms. AI on your device, no upload, no watermark.',
+    h: 'Change a photo’s background to white',
+    i: 'Online shops, job portals and application forms often want a picture on a plain white background. Add your photo, choose “Colour” as the new background and keep white, and the AI cuts out the person or product and puts it on clean white. It runs on your own device, so your photo is never uploaded.',
+    s: ['Choose your photo.', 'Under “New background” pick “Colour” and keep white (or choose any colour).', 'Press Remove background and download a JPG or PNG.'],
+    q: [['Is this OK for a passport photo?', 'For passport and visa photos, use the Passport photo tool: it also sets the size and the position of your face to the rules.'],
+      ['Can I do many photos at once?', 'Yes. Add several pictures and each one gets a white background.']]
+  },
+  {
+    slug: 'subtitle-generator', tool: 'audio-to-text',
+    t: 'Free Subtitle Generator – SRT and VTT from Video, AI',
+    d: 'Make subtitles (SRT or VTT) from any video or audio in 20+ languages, including Hindi, Telugu and Tamil, with Whisper AI on your device. Free, no upload.',
+    h: 'Make subtitles for a video, free',
+    i: 'Add a video or audio file and Whisper AI writes down what is said, with the time each line starts and ends. Save it as an SRT or VTT subtitle file for YouTube, Instagram, video editors and players, or as plain text. It works in 20+ languages, including Hindi, Telugu, Tamil, Kannada and Malayalam, and can translate the speech into English subtitles.',
+    s: ['Choose your video or audio file (MP4, MOV, MP3, WAV and more).', 'Pick the spoken language (or let it detect it) and choose “Subtitles (.srt)” or “.vtt”.', 'Press “Turn speech into text” and download the subtitle file.'],
+    q: [['Is my video uploaded?', 'No. The speech AI runs in your browser; it downloads once (about 40 MB) and then works offline.'],
+      ['Can I get English subtitles for a Hindi video?', 'Yes. Under “Write it in” choose “English (translate)”.']]
   }
 ];
 
@@ -680,3 +722,38 @@ export const COMMON_Q = [
   ['Is EditSupreme free?', 'Yes. Every tool is free, with no sign-up, no watermarks and no daily limits.'],
   ['Are my files uploaded?', 'No. Your files are processed in your own browser and never leave your device.']
 ];
+
+// The home page's text (made at build time, so search engines read it without running the app). Each area
+// describes what the site offers and links to its main tools. [tool id, link text] pairs; the link text
+// defaults to the tool's name.
+export const HOME = {
+  h1: 'Free online PDF, image, resume and AI tools',
+  lead: 'EditSupreme puts {n} free tools in one place. Edit and convert PDFs, fix and resize photos, remove backgrounds, make passport photos, build a resume that fits the job, design social posts, and use AI to chat with documents, translate, turn speech into text and make voice-overs. Everything runs in your own browser, so your files are never uploaded, and there is no sign-up, watermark or daily limit.',
+  areas: [
+    { h: 'PDF tools', p: 'Edit text and pictures in a PDF, merge and split files, compress them for email, and convert to and from Word, Excel, PowerPoint and JPG. Sign, fill forms, add page numbers or a watermark, protect or unlock with a password, black out private details, and make scanned PDFs searchable with OCR in 12 languages.',
+      links: ['edit', 'merge', 'split', 'compress', 'pdf-to-word', 'word-to-pdf', 'pdf-to-jpg', 'jpg-to-pdf', 'sign', 'protect', 'ocr', 'scan'] },
+    { h: 'Image and photo tools', p: 'Compress, resize, crop, rotate and convert pictures (JPG, PNG, WEBP, HEIC). Remove or replace a background with AI, enlarge small photos 2× or 4× with AI, blur faces, add a watermark, make a collage or a meme, and copy the text out of any picture.',
+      links: ['compress-image', 'resize-image', 'crop-image', 'convert-to-jpg', 'remove-background', 'upscale-image', 'photo-editor', 'collage-maker', 'image-to-text', 'blur-face'] },
+    { h: 'Passport, ID and exam photos', p: 'Make passport and visa photos for India, the USA, the UK, Schengen, Canada and more: the AI finds your face, sets the right size and replaces the background. Resize your photo and signature to the exact size and file size that exam and job forms (SSC, UPSC, NEET, IBPS…) ask for, and print ID cards on A4.',
+      links: ['passport-photo', 'exam-photo', 'id-card-print'] },
+    { h: 'Resume builder', p: 'Write a new resume or import your old one from PDF, Word or a photo. Pick from 12 templates, drag sections into any order, and get a check for missing details and weak wording. Paste a job description to see the keywords you are missing, and let AI rewrite your resume for that job using only facts that are already in it. Download as PDF or Word.',
+      links: [['resume-builder', 'Free resume builder'], 'invoice-generator'] },
+    { h: 'AI tools', p: 'Ask the AI Assistant to do a job for you in plain words, chat with a PDF and get answers with page numbers, summarize long documents, and translate PDFs into 30+ languages including Hindi, Telugu and Tamil while keeping the layout. Turn speech in audio and video into text or subtitles, make natural voice-overs, write ads and captions, crop one photo for every social size, and make short video ads. The AI runs on your device too.',
+      links: ['assistant', 'chat-pdf', 'summarize', 'translate', 'audio-to-text', 'ai-voiceover', 'ai-writer', 'smart-crop', 'ai-video-ad'] },
+    { h: 'Design and creative apps', p: 'Design posters, social posts and thumbnails in Design Studio, split any picture into editable layers, find a font from a picture, pair fonts, turn a screenshot into a template and make QR codes. Creative apps cover photo editing, vector drawing, video, effects and sound.',
+      links: ['design-studio', 'image-to-layers', 'font-finder', 'font-pairs', 'screenshot-to-template', 'qr-code', 'creative-apps', 'video-to-mp3'] }
+  ],
+  why: [
+    ['Private by design', 'Files are processed in your browser and never sent to a server, so contracts, ID cards and resumes stay with you.'],
+    ['Free, with no catch', 'No sign-up, no watermark, no file-size limit and no daily cap.'],
+    ['Works on any device', 'Phone, tablet or computer, in any modern browser. Install it like an app and it keeps working offline.'],
+    ['Chain tools together', 'Send a result straight into the next tool, or save a workflow that runs several steps at once.']
+  ],
+  q: [
+    ['What is EditSupreme?', 'A free set of more than 80 PDF, image, resume, design and AI tools that run in your web browser. You can edit, convert, compress, merge, sign and protect PDFs, edit photos, remove backgrounds, make passport photos, build a resume and use AI tools, without uploading your files.'],
+    ['Do the AI tools upload my files?', 'No. Background removal, speech to text, translation, voice-over, the AI writer and the resume rewrite all run on your own device. Each AI model downloads once the first time you use it, then loads from your device and works offline.'],
+    ['Can it tailor my resume to a job?', 'Yes. In the Resume builder, paste the job description under “Check & improve” and press “Rewrite my resume for this job”. You see every change before it is used, and nothing is added that is not already in your resume.'],
+    ['Does it work on my phone?', 'Yes. Every tool works in the browser on Android and iPhone, and you can add EditSupreme to your home screen.'],
+    ['Can I install it as an app?', 'Yes. Use “Install” in your browser to add EditSupreme to your phone or computer; it then works offline too.']
+  ]
+};

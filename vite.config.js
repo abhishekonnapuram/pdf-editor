@@ -19,9 +19,9 @@ export default defineConfig({
       includeAssets: ['favicon-16.png', 'favicon-32.png', 'favicon-48.png', 'apple-touch-icon.png', 'logo.png'],
       manifest: {
         id: '/',
-        name: 'EditSupreme – PDF Editor',
+        name: 'EditSupreme – PDF, Image & AI Tools',
         short_name: 'EditSupreme',
-        description: 'Edit, splice, merge, split, compress, convert, sign and secure PDFs — privately, on your device.',
+        description: 'Free PDF, image, resume, design and AI tools that run privately on your device.',
         theme_color: '#14213d',
         background_color: '#ffffff',
         display: 'standalone',

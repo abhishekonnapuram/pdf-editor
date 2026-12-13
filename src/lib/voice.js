@@ -23,12 +23,14 @@ const langInfo = (code) => VOICE_LANGS.find((l) => l[0] === code);
 // ---------- Whisper (on-device) ----------
 export const WHISPER = { tiny: 'Xenova/whisper-tiny', base: 'Xenova/whisper-base' }; // MIT; about 40 MB and 75 MB
 const asrs = new Map();
+let asrStatus = () => {};
 export function whisper(size = 'tiny', onStatus = () => {}) {
+  asrStatus = onStatus;
   if (!asrs.has(size)) {
     const p = (async () => {
       const { pipeline } = await transformers();
       return pipeline('automatic-speech-recognition', WHISPER[size], {
-        progress_callback: (pr) => { if (pr.status === 'progress' && pr.file?.endsWith('.onnx')) onStatus(`Downloading the speech AI model ${Math.round(pr.progress || 0)}% (only the first time)`); }
+        progress_callback: (pr) => { if (pr.status === 'progress' && pr.file?.endsWith('.onnx')) asrStatus(`Downloading the speech AI model ${Math.round(pr.progress || 0)}% (only the first time)`); }
       });
     })();
     p.catch(() => asrs.delete(size));

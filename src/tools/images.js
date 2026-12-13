@@ -83,12 +83,14 @@ const BG_MODELS = {
   people: { id: 'Xenova/modnet', dtype: 'uint8' } // Apache-2.0, 7 MB, portraits
 };
 const segmenters = new Map();
-async function getSegmenter(kind, onStatus) {
+let segStatus = () => {};
+async function getSegmenter(kind, onStatus = () => {}) {
+  segStatus = onStatus;
   if (!segmenters.has(kind)) {
     segmenters.set(kind, (async () => {
       const { pipeline } = await (await import('../lib/ai.js')).transformers();
       const m = BG_MODELS[kind];
-      return pipeline('background-removal', m.id, { device: 'wasm', dtype: m.dtype, progress_callback: (pr) => { if (pr.status === 'progress' && pr.file?.endsWith('.onnx')) onStatus(`Downloading the AI model ${Math.round(pr.progress || 0)}% (only the first time)`); } });
+      return pipeline('background-removal', m.id, { device: 'wasm', dtype: m.dtype, progress_callback: (pr) => { if (pr.status === 'progress' && pr.file?.endsWith('.onnx')) segStatus(`Downloading the AI model ${Math.round(pr.progress || 0)}% (only the first time)`); } });
     })());
     segmenters.get(kind).catch(() => segmenters.delete(kind));
   }
@@ -103,7 +105,9 @@ export async function cutoutMask(canvas, mode, onStatus) {
   onStatus('Finding the subject…');
   const { RawImage } = await (await import('../lib/ai.js')).transformers();
   const raw = RawImage.fromCanvas ? await RawImage.fromCanvas(canvas) : await RawImage.fromURL(canvas.toDataURL('image/png'));
-  const [out] = await seg(raw);
+  // Transformers.js 4 returns one image for one picture (version 3 returned a list).
+  const got = await seg(raw);
+  const out = Array.isArray(got) ? got[0] : got;
   const res = out.toCanvas();
   const m = newCanvas(W, H), mg = ctx2d(m);
   mg.drawImage(res, 0, 0, W, H);
@@ -412,6 +416,8 @@ export const tools = {
       { key: 'trim', label: 'Trim empty edges', type: 'checkbox', default: false, showIf: (v) => v.bg === 'transparent' },
       { key: 'format', label: 'Save as', type: 'seg', default: 'png', options: [['png', 'PNG'], ['webp', 'WEBP'], ['jpg', 'JPG']], hint: 'JPG cannot be transparent: a white background is used.' }
     ],
+    // Starts loading the AI model as soon as pictures are chosen, so it is ready (or nearly) when "Remove background" is pressed.
+    warm(files, o) { if (o.model !== 'simple') getSegmenter(o.model).catch(() => {}); },
     async process(files, o, ctx) {
       if (o.bg === 'image') {
         if (!o.bgFile) throw new Error('Choose the background picture.');

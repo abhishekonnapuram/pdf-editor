@@ -3,7 +3,7 @@ import { registerSW } from 'virtual:pwa-register';
 import { h, dropzone, fileList, optionsForm, progressBox, resultView, toast } from './lib/ui.js';
 import { icon } from './lib/icons.js';
 import { TOOLS, CATEGORIES, CAT_COLOR, toolById, loadTool } from './tools/registry.js';
-import { toolUrl } from './seo/slugs.js';
+import { toolUrl, SLUGS, EXTRA_SLUGS } from './seo/slugs.js';
 
 registerSW({ immediate: true });
 
@@ -14,12 +14,74 @@ const app = document.getElementById('app');
 const seoEl = document.getElementById('seo');
 const seoTool = seoEl?.dataset.tool;
 const seoTitle = document.title;
-if (seoTool && seoTool !== 'home' && !seoTool.startsWith('page:') && !location.hash) history.replaceState(null, '', location.pathname + location.search + '#/tool/' + seoTool);
-function placeSeo(id) {
-  if (!seoEl) return;
-  if ((id || 'home') !== seoTool) { seoEl.remove(); return; }
+const startPath = location.pathname;
+const startDesc = document.querySelector('meta[name="description"]')?.content || '';
+
+// Every tool has its own address (/merge-pdf/ …), and moving between tools changes it without reloading the
+// page. Older in-app links (/#/tool/merge) still work and are turned into the tool's own address.
+const ID_BY_PATH = new Map([...Object.entries(SLUGS).map(([id, slug]) => [slug, id]), ...Object.entries(EXTRA_SLUGS)]);
+const here = () => location.pathname + location.search + location.hash;
+const slugOf = (path) => path.replace(/\/index\.html$/, '').replace(/^\/+|\/+$/g, '');
+/** The tool the address points to, or null (home page, or About and similar pages). */
+function toolFromUrl() {
+  const m = location.hash.match(/^#\/tool\/([\w-]+)/);
+  return m ? m[1] : ID_BY_PATH.get(slugOf(location.pathname)) || null;
+}
+/** The clean address of an in-app link ('#/', '#/tool/merge', '/merge-pdf/'), or null when the link leaves the app. */
+function appUrl(href) {
+  if (!href) return null;
+  if (href === '#/') return '/';
+  const m = href.match(/^#\/tool\/([\w-]+)/);
+  if (m) return toolUrl(m[1]);
+  if (href.startsWith('#')) return null;
+  let u;
+  try { u = new URL(href, location.href); } catch { return null; }
+  if (u.origin !== location.origin || u.protocol !== location.protocol) return null;
+  const hm = u.hash.match(/^#\/tool\/([\w-]+)/);
+  if (hm) return toolUrl(hm[1]);
+  if (u.hash && u.hash !== '#/') return null;
+  const slug = slugOf(u.pathname);
+  if (!slug) return '/' + u.search;
+  return ID_BY_PATH.has(slug) ? '/' + slug + '/' + u.search : null;
+}
+{ const fixed = location.hash ? appUrl(location.hash) : null; if (fixed) history.replaceState(history.state, '', fixed); }
+
+// The page's own text (made at build time for search engines) is shown under the app, with its title and
+// description: the opened page's own, or fetched from the tool's page after moving to another tool.
+const pageDocs = new Map();
+function pageDoc(path) {
+  if (!pageDocs.has(path)) pageDocs.set(path, fetch(path).then((r) => (r.ok ? r.text() : '')).then((t) => new DOMParser().parseFromString(t, 'text/html')).catch(() => null));
+  return pageDocs.get(path);
+}
+function setHead(title, desc) {
+  const url = location.origin + location.pathname;
+  if (title) document.title = title;
+  const set = (sel, attr, v) => { const el = document.querySelector(sel); if (el && v) el.setAttribute(attr, v); };
+  set('meta[name="description"]', 'content', desc);
+  set('link[rel="canonical"]', 'href', url);
+  set('meta[property="og:title"]', 'content', title);
+  set('meta[property="og:description"]', 'content', desc);
+  set('meta[property="og:url"]', 'content', url);
+}
+async function showPageText() {
+  const path = location.pathname;
+  let sec = null, title = '', desc = '';
+  if (path === startPath) { sec = seoEl; title = seoTitle; desc = startDesc; }
+  else {
+    const doc = await pageDoc(path);
+    if (location.pathname !== path || !doc) return;
+    const s2 = doc.getElementById('seo');
+    sec = s2 ? document.importNode(s2, true) : null;
+    title = doc.title; desc = doc.querySelector('meta[name="description"]')?.content || '';
+  }
+  setHead(title, desc);
+  app.querySelectorAll('#seo').forEach((n) => { if (n !== sec) n.remove(); });
+  if (!sec || sec.classList.contains('infopage')) return;
+  // The app already has the page's main heading, so the page text's heading steps down to keep one H1.
+  const h1 = sec.querySelector('h1');
+  if (h1) { const h2 = document.createElement('h2'); h2.textContent = h1.textContent; h1.replaceWith(h2); }
   const foot = app.querySelector('footer.footer');
-  if (foot) foot.before(seoEl); else app.append(seoEl);
+  if (foot) foot.before(sec); else app.append(sec);
 }
 let handoff = null; // files passed from one tool's result to the next tool
 let installPrompt = null;
@@ -34,7 +96,7 @@ if ('launchQueue' in window) {
     if (!params.files?.length) return;
     const files = await Promise.all(params.files.map((fh) => fh.getFile()));
     handoff = files;
-    location.hash = '#/tool/edit';
+    go('#/tool/edit');
   });
 }
 
@@ -44,16 +106,16 @@ const AI_POWERED = ['remove-background', 'upscale-image', 'blur-face', 'ocr', 't
 const EDITING = ['edit', 'photo-editor', 'edit-images', 'sign', 'meme-generator', 'crop-image', 'redact', 'forms'];
 const GROUPS = [
   { id: 'pdf', name: 'PDF tools', icon: 'page', color: 'var(--c-convert)', blurb: 'Merge, split, compress, convert, protect', has: (t) => PDF_CATS.includes(t.cat) && !t.server },
-  { id: 'image', name: 'Image tools', icon: 'image', color: 'var(--c-image)', blurb: 'Compress, resize, crop, convert, remove background', has: (t) => t.cat === 'image' },
-  { id: 'design', name: 'Edit & Design', icon: 'pen', color: 'var(--c-design)', blurb: 'Edit PDFs and photos, design posts, creative apps', has: (t) => t.cat === 'design' || t.cat === 'photo' || EDITING.includes(t.id) },
-  { id: 'ai', name: 'AI tools', icon: 'ai', color: 'var(--c-ai)', blurb: 'AI assistant, passport photos, speech to text, chat with PDF', has: (t) => t.cat === 'ai' || AI_POWERED.includes(t.id) }
+  { id: 'image', name: 'Image tools', icon: 'image', color: 'var(--c-image)', blurb: 'Compress, resize, remove background, passport & exam photos', has: (t) => t.cat === 'image' },
+  { id: 'design', name: 'Edit & Design', icon: 'pen', color: 'var(--c-design)', blurb: 'Edit PDFs and photos, resume builder, design posts', has: (t) => t.cat === 'design' || t.cat === 'photo' || EDITING.includes(t.id) },
+  { id: 'ai', name: 'AI tools', icon: 'ai', color: 'var(--c-ai)', blurb: 'Assistant, chat with PDF, translate, voice-over, speech to text', has: (t) => t.cat === 'ai' || AI_POWERED.includes(t.id) }
 ];
 const groupTools = (g) => TOOLS.filter(g.has);
 const catName = (id) => (CATEGORIES.find((c) => c[0] === id) || [id, id])[1];
 
 /** The list of tools inside a menu: PDF tools are shown in columns by kind, the others as one list. */
 function menuList(g, onPick) {
-  const link = (t) => h('a', { href: '#/tool/' + t.id, onclick: onPick, style: { '--tc': CAT_COLOR[t.cat] } }, h('span', { class: 'mi', html: icon(t.icon) }), t.name);
+  const link = (t) => h('a', { href: toolUrl(t.id), onclick: onPick, style: { '--tc': CAT_COLOR[t.cat] } }, h('span', { class: 'mi', html: icon(t.icon) }), t.name);
   if (g.id === 'pdf') return h('div', { class: 'megacols' }, PDF_CATS.map((c) => {
     const ts = TOOLS.filter((t) => t.cat === c && !t.server);
     return ts.length ? h('div', { class: 'megacol' }, h('div', { class: 'megah' }, catName(c)), ts.map(link)) : null;
@@ -95,9 +157,10 @@ function openMenu() {
       h('div', { class: 'drawer-head' },
         h('img', { src: '/logo.png', alt: 'EditSupreme', height: 40 }),
         h('button', { class: 'iconbtn', type: 'button', 'aria-label': 'Close menu', html: icon('x'), onclick: close })),
-      h('a', { href: '#/tool/assistant', class: 'navhot', onclick: close }, 'AI Assistant'),
+      h('a', { href: toolUrl('assistant'), class: 'navhot', onclick: close }, 'AI Assistant'),
+      h('a', { href: toolUrl('resume-builder'), class: 'navresume', onclick: close }, h('span', { class: 'mi', html: icon('resume') }), 'Resume builder'),
       GROUPS.map((g) => h('details', { class: 'drawgroup' }, h('summary', {}, h('span', { class: 'mi', style: { '--tc': g.color }, html: icon(g.icon) }), g.name, h('span', { class: 'cnt' }, groupTools(g).length)), menuList(g, close))),
-      h('a', { href: '#/', onclick: close }, 'All tools')));
+      h('a', { href: '/', onclick: close }, 'All tools')));
   document.addEventListener('keydown', esc);
   document.body.append(bg);
   bg.querySelector('a')?.focus();
@@ -109,17 +172,20 @@ function header() {
     GROUPS.map((g) => {
       const box = h('div', { class: 'navgroup' },
         h('button', { type: 'button', class: 'navbtn', 'aria-haspopup': 'true', onclick: (e) => { const was = box.classList.contains('open'); closeAll(); box.classList.toggle('open', !was); e.stopPropagation(); } }, g.name, h('span', { class: 'car', html: icon('down') })),
-        h('div', { class: 'mega' + (g.id === 'pdf' ? ' wide' : '') }, h('div', { class: 'megatitle' }, g.name, h('a', { href: '#/', onclick: () => { filter = 'g:' + g.id; closeAll(); if (!/^#\/tool\//.test(location.hash)) route(); setTimeout(() => document.getElementById('tools')?.scrollIntoView({ behavior: 'smooth' }), 300); } }, 'See all ' + groupTools(g).length + ' →')), menuList(g, closeAll)));
+        h('div', { class: 'mega' + (g.id === 'pdf' ? ' wide' : '') }, h('div', { class: 'megatitle' }, g.name, h('a', { href: '/', onclick: () => { filter = 'g:' + g.id; closeAll(); setTimeout(() => document.getElementById('tools')?.scrollIntoView({ behavior: 'smooth' }), 300); } }, 'See all ' + groupTools(g).length + ' →')), menuList(g, closeAll)));
       return box;
     }),
-    h('a', { href: '#/tool/assistant', class: 'navhot' }, 'AI Assistant'),
-    h('a', { href: '#/' }, 'All tools'));
+    h('a', { href: toolUrl('resume-builder'), class: 'navresume' }, 'Resume builder'),
+    h('a', { href: toolUrl('assistant'), class: 'navhot' }, 'AI Assistant'),
+    h('a', { href: '/' }, 'All tools'));
   document.addEventListener('click', (e) => { if (!nav.contains(e.target)) closeAll(); });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeAll(); });
   return h('header', { class: 'topbar' },
     h('button', { class: 'iconbtn menubtn', type: 'button', 'aria-label': 'Open menu', html: icon('menu'), onclick: openMenu }),
-    h('a', { class: 'brand', href: '#/', 'aria-label': 'EditSupreme home' }, h('img', { src: '/logo.png', alt: 'EditSupreme', width: 116, height: 44 })),
-    h('div', { class: 'spacer' }), nav, h('span', { id: 'installslot' }), themeButton());
+    h('a', { class: 'brand', href: '/', 'aria-label': 'EditSupreme home' }, h('img', { src: '/logo.png', alt: 'EditSupreme', width: 116, height: 44 })),
+    h('div', { class: 'spacer' }), nav,
+    h('button', { class: 'iconbtn searchbtn', type: 'button', title: 'Search tools (/)', 'aria-label': 'Search tools', html: icon('search'), onclick: openSearch }),
+    h('span', { id: 'installslot' }), themeButton());
 }
 
 function renderInstall() {
@@ -136,17 +202,96 @@ function renderInstall() {
 }
 
 function toolCard(t) {
-  return h('a', { class: 'card', href: '#/tool/' + t.id, style: { '--tc': CAT_COLOR[t.cat] } },
+  return h('a', { class: 'card', href: toolUrl(t.id), style: { '--tc': CAT_COLOR[t.cat] } },
     t.server ? h('span', { class: 'tag' }, 'Server') : t.tag ? h('span', { class: 'tag plus' }, t.tag) : null,
     h('div', { class: 'ticon', html: icon(t.icon) }),
     h('h3', {}, t.name), h('p', {}, t.desc),
     h('span', { class: 'go', 'aria-hidden': 'true' }, 'Open →'));
 }
 
-// A tool matches a search when every word of it is in the tool's name, description or other names (keys).
+// A tool matches a search when every word of it is in the tool's name, description or other names (keys),
+// allowing for plurals and a few everyday words for the same thing.
 const toolText = (t) => (t.name + ' ' + t.desc + ' ' + (t.keys || '')).toLowerCase();
+const SAME = { jpeg: 'jpg', join: 'merge', combine: 'merge', shrink: 'compress', reduce: 'compress', smaller: 'compress', cv: 'resume', biodata: 'resume', picture: 'image', pic: 'image', pics: 'image', docx: 'word', doc: 'word', xlsx: 'excel', xls: 'excel', pptx: 'powerpoint', ppt: 'powerpoint', bg: 'background', signature: 'sign', tts: 'voice', transcribe: 'speech', aadhar: 'aadhaar', enlarge: 'upscale', unblur: 'upscale', erase: 'remove' };
+// One wrong, missing or extra letter is forgiven in words of 4+ letters (two in long words), so typos still find the tool.
+function near(a, b, max) {
+  if (Math.abs(a.length - b.length) > max) return false;
+  let prev = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    const cur = [i];
+    for (let j = 1; j <= b.length; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    if (Math.min(...cur) > max) return false;
+    prev = cur;
+  }
+  return prev[b.length] <= max;
+}
+const hasWord = (text, w) => text.includes(w) || (SAME[w] && text.includes(SAME[w])) || (w.length > 3 && w.endsWith('s') && text.includes(w.slice(0, -1)))
+  || (w.length >= 4 && text.split(/[^a-z0-9]+/).some((t) => t.length >= 3 && near(w, t, w.length >= 8 ? 2 : 1)));
 const phrase = (t, q) => +(t.name + ' ' + (t.keys || '')).toLowerCase().includes(q.trim());
-const matches = (t, q) => q.split(/\s+/).filter(Boolean).every((w) => toolText(t).includes(w));
+const matches = (t, q) => { const text = toolText(t); return q.toLowerCase().split(/\s+/).filter(Boolean).every((w) => hasWord(text, w)); };
+
+/** Tools for a search, best first: name matches, then other names, then descriptions. */
+function rankTools(q) {
+  const ql = q.toLowerCase().trim().replace(/\s+/g, ' ');
+  if (!ql) return [];
+  const words = ql.split(' ');
+  const qs = words.map((w) => SAME[w] || w).join(' '); // the same search in the words tools use (jpeg → jpg)
+  return TOOLS.filter((t) => !t.server && matches(t, ql)).map((t) => {
+    const n = t.name.toLowerCase();
+    const score = (n === ql || n === qs ? 100 : 0) + (n.startsWith(ql) || n.startsWith(qs) ? 50 : 0) + (n.includes(ql) || n.includes(qs) ? 30 : 0) + (phrase(t, ql) || phrase(t, qs) ? 20 : 0) + words.filter((w) => hasWord(n, w)).length * 8;
+    return [score, t];
+  }).sort((a, b) => b[0] - a[0]).map(([, t]) => t);
+}
+
+/** A search box that lists matching tools while typing (arrow keys and Enter work too). */
+let searchSeq = 0;
+function searchBox({ placeholder, value = '', onInput, onPick } = {}) {
+  const id = 'sug' + (++searchSeq);
+  const input = h('input', { type: 'search', placeholder, value, autocomplete: 'off', spellcheck: 'false', role: 'combobox', 'aria-label': 'Search tools', 'aria-autocomplete': 'list', 'aria-expanded': 'false', 'aria-controls': id });
+  const list = h('ul', { class: 'suggest', role: 'listbox', id, hidden: true });
+  let items = [], active = -1;
+  const close = () => { list.hidden = true; input.setAttribute('aria-expanded', 'false'); input.removeAttribute('aria-activedescendant'); };
+  const pick = (t) => { close(); onPick?.(); navigate(toolUrl(t.id)); };
+  const mark = (i) => {
+    active = i;
+    list.querySelectorAll('[role=option]').forEach((li, k) => li.setAttribute('aria-selected', String(k === i)));
+    if (i >= 0) { input.setAttribute('aria-activedescendant', id + '-' + i); list.children[i]?.scrollIntoView({ block: 'nearest' }); }
+  };
+  const show = () => {
+    const q = input.value.trim();
+    items = rankTools(q).slice(0, 8);
+    list.replaceChildren(...items.map((t, i) => h('li', { role: 'option', id: id + '-' + i, 'aria-selected': 'false' },
+      h('a', { href: toolUrl(t.id), tabindex: '-1', style: { '--tc': CAT_COLOR[t.cat] }, onclick: (e) => { e.preventDefault(); pick(t); } },
+        h('span', { class: 'mi', html: icon(t.icon) }), h('span', { class: 'st' }, h('b', {}, t.name), h('small', {}, t.desc))))));
+    if (q && !items.length) list.append(h('li', { class: 'none' }, `No tool matches “${q}”. `, h('button', { type: 'button', class: 'linkbtn', onclick: () => { close(); onPick?.(); openAssistant(); } }, 'Ask the AI Assistant instead')));
+    list.hidden = !q; input.setAttribute('aria-expanded', String(!!q)); active = -1;
+  };
+  input.addEventListener('input', () => { show(); onInput?.(input.value); });
+  input.addEventListener('focus', () => { if (input.value.trim()) show(); });
+  input.addEventListener('blur', () => setTimeout(close, 150));
+  list.addEventListener('mousedown', (e) => e.preventDefault()); // keep the focus in the box while clicking a suggestion
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowDown' && items.length) { e.preventDefault(); if (list.hidden) show(); mark((active + 1) % items.length); }
+    else if (e.key === 'ArrowUp' && items.length) { e.preventDefault(); mark((active - 1 + items.length) % items.length); }
+    else if (e.key === 'Enter' && items.length) { e.preventDefault(); pick(items[Math.max(0, active)]); }
+    else if (e.key === 'Escape' && !list.hidden) { e.stopPropagation(); close(); }
+  });
+  return { el: h('div', { class: 'search' }, h('span', { class: 'sicon', html: icon('search') }), input, list), input };
+}
+
+/** Search from any page (header button, "/" or Ctrl+K). */
+function openSearch() {
+  if (document.querySelector('.searchpop-bg')) return;
+  const close = () => { bg.remove(); document.removeEventListener('keydown', esc); };
+  const esc = (e) => { if (e.key === 'Escape') close(); };
+  const box = searchBox({ placeholder: 'What do you want to do? e.g. compress pdf, passport photo', onPick: close });
+  const bg = h('div', { class: 'searchpop-bg', onclick: (e) => { if (e.target === bg) close(); } },
+    h('div', { class: 'searchpop', role: 'dialog', 'aria-label': 'Search tools' }, box.el,
+      h('p', { class: 'hint' }, 'Type a few words and pick a tool. Tip: press / on any page to search.')));
+  document.addEventListener('keydown', esc);
+  document.body.append(bg);
+  box.input.focus();
+}
 
 function home() {
   const grid = h('div', { class: 'grid' });
@@ -173,25 +318,29 @@ function home() {
     sub.replaceChildren(...(inPdf ? [chip('g:pdf', 'All PDF tools', filter === 'g:pdf'), ...PDF_CATS.map((c) => chip(c, catName(c), filter === c))] : []));
     sub.hidden = !inPdf;
   }
-  const finder = h('div', { class: 'finder' }, GROUPS.map((g) => h('button', { type: 'button', class: 'findtile', style: { '--tc': g.color }, onclick: () => { filter = 'g:' + g.id; query = ''; const s = document.querySelector('.search input'); if (s) s.value = ''; draw(); document.getElementById('tools')?.scrollIntoView({ behavior: 'smooth' }); } },
-    h('span', { class: 'ticon', html: icon(g.icon) }), h('span', { class: 'ft' }, h('b', {}, g.name), h('span', {}, g.blurb)), h('span', { class: 'fc' }, groupTools(g).length + ' tools →'))));
+  const finder = h('div', { class: 'finder' }, GROUPS.map((g) => h('button', { type: 'button', class: 'findtile', style: { '--tc': g.color }, onclick: () => { filter = 'g:' + g.id; query = ''; const s = document.querySelector('.hero .search input'); if (s) s.value = ''; draw(); document.getElementById('tools')?.scrollIntoView({ behavior: 'smooth' }); } },
+    h('span', { class: 'ticon', html: icon(g.icon) }), h('span', { class: 'ft' }, h('b', {}, g.name), h('span', {}, g.blurb)), h('span', { class: 'fc' }, groupTools(g).length + ' tools →'))),
+    h('a', { class: 'findtile', href: toolUrl('resume-builder'), style: { '--tc': 'var(--c-design)' } },
+      h('span', { class: 'ticon', html: icon('resume') }), h('span', { class: 'ft' }, h('b', {}, 'Resume builder'), h('span', {}, 'Write, check and tailor your resume to a job')), h('span', { class: 'fc' }, 'Open →')));
   draw();
   const isStandalone = matchMedia('(display-mode: standalone)').matches;
   return h('main', {},
     h('section', { class: 'herowrap' },
       h('div', { class: 'heroart', 'aria-hidden': 'true' }, FLOATERS.map(([ic, cat], i) => h('span', { class: 'floater f' + i, style: { '--tc': CAT_COLOR[cat] }, html: icon(ic) }))),
       h('div', { class: 'wrap hero' },
-      h('span', { class: 'eyebrow' }, h('span', { class: 'dot' }), 'Free · No sign-up · Private'),
-      h('h1', {}, 'Every PDF, Image & Design Tool You Need, ', h('span', { class: 'grad' }, 'Right in Your Browser')),
-      h('p', {}, `${TOOLS.filter((t) => !t.server).length} free tools for PDFs, pictures, design and AI, on your phone, tablet or computer. Your files are processed on your own device and never uploaded.`),
+      h('span', { class: 'eyebrow' }, h('span', { class: 'dot' }), 'Free · No sign-up · No watermark · Files stay on your device'),
+      h('h1', {}, 'PDF, Image, Resume & AI Tools, ', h('span', { class: 'grad' }, 'Free in Your Browser')),
+      h('p', {}, `${TOOLS.filter((t) => !t.server).length} free tools in one place: edit, convert and sign PDFs; compress, resize and fix photos; remove backgrounds and make passport photos; build a resume that fits the job; design posts; and use AI to chat with PDFs, translate, turn speech into text and make voice-overs. Everything runs on your own device, so nothing is uploaded.`),
       h('div', { class: 'cta' },
         h('a', { class: 'btn primary big', href: '#tools', onclick: (e) => { e.preventDefault(); document.getElementById('tools')?.scrollIntoView({ behavior: 'smooth' }); } }, 'Browse all tools'),
-        h('a', { class: 'btn big glass', href: '#/tool/design-studio' }, h('span', { html: icon('image') }), 'Open Design Studio')),
+        h('a', { class: 'btn big glass', href: toolUrl('resume-builder') }, h('span', { html: icon('resume') }), 'Build your resume')),
+      h('div', { class: 'popular' }, h('span', {}, 'Popular:'), ...[['edit', 'Edit PDF'], ['compress', 'Compress PDF'], ['pdf-to-word', 'PDF to Word'], ['remove-background', 'Remove background'], ['passport-photo', 'Passport photo'], ['resize-image', 'Resize image'], ['chat-pdf', 'Chat with PDF']]
+        .map(([id, name]) => h('a', { href: toolUrl(id) }, name))),
       h('div', { class: 'badges' },
         h('span', { class: 'pill', html: icon('shield') + ' Private: files stay on your device' }),
         h('span', { class: 'pill', html: icon('offline') + ' Works offline' }),
         h('span', { class: 'pill', html: icon('devices') + ' Phone, tablet & desktop' })),
-      h('div', { class: 'search' }, h('span', { class: 'sicon', html: icon('search') }), h('input', { type: 'search', placeholder: 'Search tools, e.g. compress, sign, resize…', value: query, 'aria-label': 'Search tools', oninput: (e) => { query = e.target.value; draw(); } })),
+      searchBox({ placeholder: `Search ${TOOLS.filter((t) => !t.server).length} tools, e.g. compress pdf, passport photo, resume…`, value: query, onInput: (v) => { query = v; draw(); } }).el,
       h('div', { class: 'stats' },
         stat(String(TOOLS.filter((t) => !t.server).length), 'tools'),
         stat('0', 'files uploaded'),
@@ -209,7 +358,7 @@ function home() {
     h('section', { class: 'wrap' },
       h('div', { class: 'ctaband' },
         h('div', {}, h('h2', {}, 'Your files never leave your device'), h('p', {}, 'No uploads, no accounts, no watermarks. Install EditSupreme and use it like any other app, even offline.')),
-        h('a', { class: 'btn big light', href: '#/tool/edit' }, 'Start editing a PDF'))),
+        h('a', { class: 'btn big light', href: toolUrl('edit') }, 'Start editing a PDF'))),
     footer());
 }
 
@@ -222,10 +371,10 @@ function footer() {
   return h('footer', { class: 'footer' },
     h('div', { class: 'wrap fgrid' },
       h('div', { class: 'fcol fbrand' }, h('img', { src: '/logo.png', alt: 'EditSupreme', height: 44 }),
-        h('p', {}, 'Your complete PDF editing solution. Everything runs in your browser, so your files stay private.')),
+        h('p', {}, 'Free PDF, image, resume, design and AI tools. Everything runs in your browser, so your files stay private.')),
       col('PDF tools', ['merge', 'split', 'compress', 'edit', 'sign', 'ocr']),
       col('Image tools', ['compress-image', 'resize-image', 'remove-background', 'crop-image', 'convert-to-jpg']),
-      col('Create', ['design-studio', 'photo-studio', 'creative-apps', 'workflow'])),
+      col('AI & create', ['resume-builder', 'assistant', 'chat-pdf', 'translate', 'passport-photo', 'design-studio'])),
     h('div', { class: 'fbottom' }, `© ${new Date().getFullYear()} EditSupreme · Runs on your device`,
       h('nav', { class: 'flegal', 'aria-label': 'About and legal' }, ...[['about', 'About'], ['contact', 'Contact'], ['privacy', 'Privacy Policy'], ['terms', 'Terms of Use']].map(([s, t]) => h('a', { href: `/${s}/` }, t)))));
 }
@@ -235,10 +384,10 @@ const feature = (ic, title, text) => h('div', { class: 'feature', style: { '--tc
 
 async function toolPage(id) {
   const meta = toolById(id);
-  if (!meta) { location.hash = '#/'; return h('div'); }
+  if (!meta) return h('main', { class: 'wrap' }, h('h1', {}, 'Tool not found'), h('p', {}, 'This tool may have moved. ', h('a', { href: '/' }, 'See all tools')));
   document.title = id === seoTool ? seoTitle : `${meta.name} – EditSupreme`;
   const main = h('main', { class: 'wrap' });
-  main.append(h('a', { class: 'back', href: '#/', html: icon('left') + ' All tools' }),
+  main.append(h('a', { class: 'back', href: '/', html: icon('left') + ' All tools' }),
     h('div', { class: 'toolhead', style: { '--tc': CAT_COLOR[meta.cat] } }, h('div', { class: 'ticon lg', html: icon(meta.icon) }),
       h('div', {}, h('h1', {}, meta.name), h('p', {}, meta.desc))));
   const body = h('div');
@@ -266,7 +415,7 @@ async function toolPage(id) {
   // The editing screen is kept (not thrown away) while the result shows, so "Back to editing" and the
   // browser's back button return to it exactly as it was.
   let editing = null;
-  const pageHash = location.hash;
+  const pageUrl = here();
   const backToEditing = () => {
     if (!editing) return;
     body.replaceChildren(...editing.nodes);
@@ -275,7 +424,7 @@ async function toolPage(id) {
   };
   window.addEventListener('popstate', (e) => {
     // Only for this page's own back step: going to another tool also fires popstate, with the new address.
-    if (editing && document.body.contains(body) && location.hash === pageHash && !e.state?.esResult) backToEditing();
+    if (editing && document.body.contains(body) && here() === pageUrl && !e.state?.esResult) backToEditing();
   });
   const finish = (outputs, note) => {
     downloaded = false;
@@ -345,6 +494,7 @@ async function toolPage(id) {
         h('button', { class: 'btn', type: 'button', onclick: async () => { const { pickFiles } = await import('./lib/ui.js'); const f = await pickFiles(impl.accept, impl.multiple); if (f.length) start(f); } }, 'Choose file'));
     }
     drawSide();
+    if (impl.warm && files.length) try { impl.warm(files, form.values()); } catch { /* only a head start */ }
   }
 
   const initial = handoff || [];
@@ -375,7 +525,7 @@ function openAssistant() {
   document.body.append(el);
   aiDock = { el, close };
   loadTool(meta).then((impl) => {
-    aiDock.api = impl.mount(body, { meta, toast, docked: true, files: [], openTool: (tid, files) => { keepPage(); handoff = files; location.hash = '#/tool/' + tid; } });
+    aiDock.api = impl.mount(body, { meta, toast, docked: true, files: [], openTool: (tid, files) => { keepPage(); handoff = files; go('#/tool/' + tid); } });
     aiDock.api?.focus();
   }).catch((e) => body.replaceChildren(h('p', { class: 'error' }, 'Could not load the assistant. ' + e.message)));
 }
@@ -385,7 +535,7 @@ const pageCache = new Map();
 let pageSeq = 0;
 function keepPage() {
   const main = app.querySelector('main');
-  if (!main || !/^#\/tool\//.test(location.hash)) return;
+  if (!main || !toolFromUrl()) return;
   const id = 'p' + (++pageSeq);
   pageCache.set(id, { main, guard: leaveGuard, title: document.title });
   if (pageCache.size > 6) pageCache.delete(pageCache.keys().next().value);
@@ -393,22 +543,23 @@ function keepPage() {
 }
 
 async function route() {
-  const m = location.hash.match(/^#\/tool\/([\w-]+)/);
+  const id = toolFromUrl();
   app.replaceChildren(header());
   renderInstall();
-  const kept = m && pageCache.get(history.state?.esPage);
+  const kept = id && pageCache.get(history.state?.esPage);
   if (kept) {
     app.append(kept.main);
-    if (m[1] !== 'assistant') app.append(aiFab());
+    if (id !== 'assistant') app.append(aiFab());
     leaveGuard = kept.guard; document.title = kept.title;
-    placeSeo(m[1]);
+    showPageText();
     return;
   }
-  if (m) {
-    const page = await toolPage(m[1]);
+  if (id) {
+    const page = await toolPage(id);
+    if (toolFromUrl() !== id) return; // moved on while the tool was loading
     app.append(page);
-    if (m[1] !== 'assistant') app.append(aiFab());
-  } else if (seoTool?.startsWith('page:') && !location.hash) {
+    if (id !== 'assistant') app.append(aiFab());
+  } else if (seoTool?.startsWith('page:') && location.pathname === startPath) {
     // About, Contact, Privacy or Terms: the page's own text between the header and the footer.
     document.title = seoTitle;
     app.append(h('main', {}, seoEl), footer(), aiFab());
@@ -418,22 +569,54 @@ async function route() {
     document.title = 'EditSupreme – Free PDF, Image & AI Tools Online, No Upload';
     app.append(home(), aiFab());
   }
-  placeSeo(m?.[1]);
+  showPageText();
   window.scrollTo(0, 0);
 }
 
 // Leaving a page with work on it (link, back button, closing the tab) asks first.
-let leaveGuard = null, allowNav = false, lastHash = location.hash;
-function go(hash) { allowNav = true; location.hash = hash; }
-window.addEventListener('beforeunload', (e) => { if (leaveGuard?.()) { e.preventDefault(); e.returnValue = ''; } });
-window.addEventListener('hashchange', () => {
-  if (!allowNav && leaveGuard?.() && !confirm('Leave this page? Work you have not downloaded or saved here will be lost.')) {
-    handoff = null;
-    history.replaceState(null, '', location.href.split('#')[0] + (lastHash || '#/'));
-    return;
-  }
-  allowNav = false; lastHash = location.hash; leaveGuard = null;
-  if (aiDock && /^#\/tool\/assistant/.test(location.hash)) aiDock.close();
+const LEAVE = 'Leave this page? Work you have not downloaded or saved here will be lost.';
+let leaveGuard = null, allowNav = false, lastUrl = here();
+function afterNav() {
+  allowNav = false; lastUrl = here(); leaveGuard = null;
+  if (aiDock && toolFromUrl() === 'assistant') aiDock.close();
   route();
+}
+/** Opens a page of the app ('/', '/merge-pdf/', or an older '#/tool/merge'). force: don't ask about unsaved work. */
+function navigate(href, force = false) {
+  const url = appUrl(href) || href;
+  if (url === lastUrl) { if (!toolFromUrl()) route(); return; }
+  if (!force && leaveGuard?.() && !confirm(LEAVE)) return;
+  history.pushState(null, '', url);
+  afterNav();
+}
+function go(href) { navigate(href, true); }
+window.addEventListener('beforeunload', (e) => { if (leaveGuard?.()) { e.preventDefault(); e.returnValue = ''; } });
+// Back and forward, and tool code that still sets location.hash = '#/tool/…'.
+function onUrlChange() {
+  const fixed = location.hash ? appUrl(location.hash) : null;
+  if (location.hash && !fixed) return; // a jump within the page
+  const target = fixed || here();
+  if (target === lastUrl) { if (fixed) history.replaceState(history.state, '', fixed); return; }
+  if (!allowNav && leaveGuard?.() && !confirm(LEAVE)) { history.replaceState(history.state, '', lastUrl); return; }
+  if (fixed) history.replaceState(history.state, '', fixed);
+  afterNav();
+}
+window.addEventListener('popstate', onUrlChange);
+window.addEventListener('hashchange', onUrlChange);
+// Links to tools and the home page open inside the app (new-tab clicks and other sites' links work as usual).
+document.addEventListener('click', (e) => {
+  if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  const a = e.target.closest?.('a[href]');
+  if (!a || (a.target && a.target !== '_self') || a.hasAttribute('download')) return;
+  const url = appUrl(a.getAttribute('href'));
+  if (!url) return;
+  e.preventDefault();
+  navigate(url);
+});
+// "/" or Ctrl+K searches the tools from any page.
+document.addEventListener('keydown', (e) => {
+  const t = e.target;
+  if (t.closest?.('input, textarea, select, [contenteditable=""], [contenteditable="true"]')) return;
+  if (e.key === '/' || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k')) { e.preventDefault(); openSearch(); }
 });
 route();

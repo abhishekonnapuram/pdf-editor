@@ -24,9 +24,10 @@ const TASKS = [
 const TONES = ['Friendly', 'Professional', 'Exciting', 'Luxury', 'Funny', 'Urgent', 'Inspiring', 'Simple and clear'].map((t) => [t, t]);
 
 async function writerMount(el, ctx) {
-  const { aiKind, AI_NOTE, generate } = await import('../lib/llm.js');
+  const { aiKind, AI_NOTE, generate, warmAI } = await import('../lib/llm.js');
   const S = { task: 'ad', tone: 'Friendly', n: '3', length: 'short' };
   const about = h('textarea', { class: 'inp', rows: 5, placeholder: 'What is it about? For example: "Cold-pressed mango juice from Ratnagiri, no added sugar, ₹99 launch offer, delivery in Hyderabad".' });
+  about.addEventListener('input', () => { if (about.value.trim().length > 20) warmAI(); });
   const audience = h('input', { class: 'inp', placeholder: 'Who is it for? (optional) e.g. college students, new parents, small shops' });
   const out = h('textarea', { class: 'inp ai-out', rows: 14, placeholder: 'Your text appears here.', spellcheck: 'true' });
   const status = h('p', { class: 'status' });
@@ -66,10 +67,13 @@ async function writerMount(el, ctx) {
 
 // ======================= AI Voice-over =======================
 async function voiceMount(el) {
-  const { VOICES, synthesize, wavBlob, mp3Blob, RATE } = await import('../lib/tts.js');
+  const { VOICES, synthesize, wavBlob, mp3Blob, RATE, warmVoice } = await import('../lib/tts.js');
   const S = { voice: 'af_heart', speed: 1 };
   const text = h('textarea', { class: 'inp', rows: 9, placeholder: 'Type or paste the words to speak. Short sentences sound best.' });
   try { const t = sessionStorage.getItem('editsupreme.vo.text'); if (t) { text.value = t; sessionStorage.removeItem('editsupreme.vo.text'); } } catch { /* blocked */ }
+  // Typing means a voice-over is coming: start loading the voice model now.
+  text.addEventListener('input', () => { if (text.value.trim().length > 10) warmVoice(); });
+  if (text.value.trim()) warmVoice();
   const status = h('p', { class: 'status' });
   const player = h('div', { class: 'ai-player' });
   let last = null;

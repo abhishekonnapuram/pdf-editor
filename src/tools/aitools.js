@@ -3,7 +3,7 @@ import { h, toast } from '../lib/ui.js';
 import { icon } from '../lib/icons.js';
 import { stem, PDFDocument, readBytes, openPdfjs, extractPageText } from '../lib/core.js';
 import { readPicture, newCanvas, ctx2d, resizeCanvas, fitToSize, IMG_ACCEPT } from '../lib/imgio.js';
-import { transcribe, listen, VOICE_LANGS, hasLiveSpeech, canRecord } from '../lib/voice.js';
+import { transcribe, listen, whisper, VOICE_LANGS, hasLiveSpeech, canRecord } from '../lib/voice.js';
 import { transformers, builtinAI, builtinAIStatus } from '../lib/ai.js';
 
 const MM = 25.4;
@@ -369,6 +369,7 @@ export const tools = {
       { key: 'size', label: 'Model', type: 'seg', default: 'tiny', options: [['tiny', 'Fast'], ['base', 'More accurate']] },
       { key: 'out', label: 'Save as', type: 'seg', default: 'txt', options: [['txt', 'Text (.txt)'], ['srt', 'Subtitles (.srt)'], ['vtt', 'Subtitles (.vtt)'], ['all', 'All three']] }
     ],
+    warm(files, o) { whisper(o.size).catch(() => {}); },
     async process(files, o, ctx) {
       const outputs = [];
       for (let i = 0; i < files.length; i++) {

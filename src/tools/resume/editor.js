@@ -227,20 +227,240 @@ export function mount(el, ctx) {
   }
   const grid = (...k) => h('div', { class: 'formgrid' }, ...k);
 
-  // AI writing help (only when the browser has its own model).
+  // AI writing help: the browser's own model when it has one, otherwise a small open model that runs on
+  // this device (lib/llm.js). Nothing is uploaded.
   function aiBtn(label, run) {
-    if (aiState === 'unavailable') return '';
-    return h('button', { class: 'btn small ghost rsm-ai', type: 'button', title: 'Uses the AI built into your browser. Nothing is uploaded.', onclick: async (e) => {
+    return h('button', { class: 'btn small ghost rsm-ai', type: 'button', title: 'Runs on your device. Nothing is uploaded.', onclick: async (e) => {
       const b = e.currentTarget; b.disabled = true; const old = b.textContent; b.textContent = 'Thinking…';
-      try { await run(); } catch (err) { console.error(err); toast('The browser\'s AI could not help this time.'); }
+      try { await run((m) => { b.textContent = m; }); } catch (err) { console.error(err); toast('The AI could not help this time: ' + (err.message || err)); }
       finally { b.disabled = false; b.textContent = old; }
     } }, h('span', { html: icon('ai') }), label);
   }
-  async function ask(system, prompt) {
-    const { builtinAI } = await import('../../lib/ai.js');
-    const s = await builtinAI(system, { allowDownload: true, onStatus: (m) => toast(m) });
-    if (!s) throw new Error('no model');
-    try { return (await s.prompt(prompt)).trim(); } finally { s.destroy?.(); }
+  async function ask(system, prompt, { onStatus = (m) => toast(m), maxTokens = 400, temperature = 0.4 } = {}) {
+    const { generate } = await import('../../lib/llm.js');
+    let last = '';
+    return generate(system, prompt, { maxTokens, temperature, onStatus: (m) => { if (m !== last) { last = m; onStatus(m); } } });
+  }
+
+  // ---------- Rewrite the resume for a job description ----------
+  const NO_LIES = 'Use only facts that are in the original text. Never add tools, skills, numbers, employers, dates or achievements that are not there. You may reword, reorder, and use the job description\'s words where they truthfully describe the same thing.';
+  // Small AI models sometimes "help" by claiming what the job asks for. Every change is checked in code:
+  // a new number, a dropped number, or a job word that appears nowhere in the resume fails the check.
+  const NUMWORDS = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, twelve: 12, fifteen: 15, twenty: 20, fifty: 50, hundred: 100 };
+  // Numbers, with number words counted as digits ("four" = 4).
+  const nums = (t) => String(t).toLowerCase().replace(/\b(one|two|three|four|five|six|seven|eight|nine|ten|twelve|fifteen|twenty|fifty|hundred)\b/g, (w) => NUMWORDS[w]).match(/\d+(?:[.,]\d+)?%?/g) || [];
+  // Claims of rank the resume must already make.
+  const RANKS = ['senior', 'lead', 'principal', 'head', 'manager', 'expert', 'architect', 'staff'];
+  const PLAIN = new Set(('title job role build building built write writing wrote improve improved improving work working worked team teams fast faster times time strong good great excellent ability able years year experience experienced help helping make making use using used new create creating created ensure ensured across within including include candidate hiring hire looking join responsibilities requirements required preferred plus must will also well high quality skills knowledge understanding environment company business support collaborate collaborated collaborating develop developed developing developer development engineer engineers engineering reusable responsible deliver delivering delivered apply the and for with you our are your who that this from have has all any can into about more than other such their they them what when where which while web application applications software solutions solution efficient efficiently optimization optimisation continuous industry users user performance component components frontend front-end backend back-end scalable responsive modern robust').split(' '));
+  const wordsOf = (t) => String(t).toLowerCase().match(/[a-z][a-z0-9+#.]*[a-z0-9+#]|[a-z]/g) || [];
+  const stem = (w) => (w.length > 4 ? w.replace(/(ing|ed|es|s)$/, '') : w.length > 3 ? w.replace(/s$/, '') : w);
+  /** Job-description words that are not anywhere in the resume (what the person has not said they have). */
+  const unclaimed = (jdText, resumeText) => {
+    const have = new Set(wordsOf(resumeText).map(stem));
+    return [...new Set(wordsOf(jdText))].filter((w) => w.length > 2 && !PLAIN.has(w) && !have.has(stem(w)));
+  };
+  // Names of tools and products: capitalised words that do not start a sentence, all-caps words, and words
+  // with dots or symbols (React, TypeScript, REST, Node.js, C#).
+  const techOf = (t) => {
+    const out = new Set();
+    for (const part of String(t).split(/(?<=[.!?:;])\s+|\n/)) {
+      part.split(/[\s,()/]+/).forEach((w, i) => {
+        const x = w.replace(/^[^A-Za-z0-9]+|[^A-Za-z0-9+#]+$/g, '');
+        if (x.length > 1 && (/^[A-Z]{2,}s?$/.test(x) || /[a-z][.#+]|[.#+][a-z]|[a-z][A-Z]/.test(x) || (i > 0 && /^[A-Z][a-z]/.test(x)))) out.add(stem(x.toLowerCase()));
+      });
+    }
+    return out;
+  };
+  const STOPW = new Set('the and for with from into that this were was are has have had its their our your by of to in on at as an a or using used use'.split(' '));
+  /** The words that carry a point's meaning, as stem → the word as written. */
+  const contentOf = (t) => new Map(wordsOf(t).filter((w) => w.length > 3 && !STOPW.has(w)).map((w) => [stem(w), w]));
+  /**
+   * What is wrong with a rewrite, or [] when it is safe. `scope` is the text whose tool names it may use (the
+   * same point for a bullet, the whole resume for the summary).
+   */
+  function problems(before, after, notHave, scope = before) {
+    const had = new Set(nums(before)), now = new Set(nums(after));
+    const aw = new Set(wordsOf(after).map(stem));
+    const allowed = new Set([...techOf(scope), ...wordsOf(scope).map(stem)]);
+    const newTech = [...techOf(after)].filter((w) => !allowed.has(w) && !PLAIN.has(w) && !RANKS.includes(w));
+    const keep = contentOf(before);
+    const lost = [...keep].filter(([st]) => !aw.has(st)).map(([, w]) => w);
+    return [
+      ...(/^(i|we|my)\b|\b(i will|here is|rewritten)\b/i.test(after) ? ['is not written as a resume point'] : []),
+      ...[...now].filter((n) => !had.has(n)).map((n) => `adds the number ${n}`),
+      ...[...had].filter((n) => !now.has(n)).map((n) => `drops the number ${n}`),
+      ...notHave.filter((w) => aw.has(stem(w))).map((w) => `claims “${w}”, which is not in your resume`),
+      ...newTech.map((w) => `adds “${w}”, which the original does not mention`),
+      ...(keep.size >= 3 && lost.length / keep.size > 0.4 ? [`leaves out ${lost.join(', ')}`] : [])
+    ];
+  }
+  const fullText = () => [R.basics.title, ...R.sections.map((s) => s.kind === 'entries' ? s.items.map((e) => [e.title, e.subtitle, e.place, e.note, e.bullets].join(' ')).join(' ') : s.text)].join(' ');
+
+  async function tailorToJob(jdText) {
+    const { jobMatch } = await import('./check.js');
+    const m = jobMatch(R, jdText);
+    // Job words the resume already has: these are the ones to bring forward.
+    const keys = m.found.slice(0, 20).join(', ') || 'none';
+    const notHave = unclaimed(jdText, fullText());
+    const haveWords = new Set(wordsOf(fullText()).map(stem));
+    for (const r of RANKS) if (!haveWords.has(r) && !notHave.includes(r)) notHave.push(r);
+    // What the model sees of the job: its title and the job's words this person already has. Showing it the
+    // whole description tempts small models to claim everything in it.
+    const role = ((jdText.match(/(?:job title|position|role)\s*[:\-–]\s*([^\n.]{3,60})/i) || [])[1] || jdText.trim().split('\n')[0].slice(0, 80)).trim();
+    const relevance = (t) => { const ws = new Set(wordsOf(t).map(stem)); return m.found.filter((k) => k.split(' ').every((w) => ws.has(stem(w)))).length; };
+
+    const work = []; // the parts to rewrite; each bullet point is rewritten on its own (small models do that far better)
+    const summary = R.sections.find((s) => s.type === 'summary' && !s.hidden);
+    const sentencesOf = (t) => t.replace(/\s+/g, ' ').trim().match(/[^.!?]+[.!?]*(\s|$)/g)?.map((x) => x.trim()).filter(Boolean) || [t.trim()];
+    if (summary?.text.trim()) work.push({ kind: 'summary', label: 'Summary', sec: summary, before: summary.text, points: sentencesOf(summary.text) });
+    for (const sec of R.sections) {
+      if (sec.hidden || sec.kind !== 'entries' || !['experience', 'internships', 'projects', 'custom'].includes(sec.type)) continue;
+      for (const e of sec.items) if (e.bullets.trim()) work.push({ kind: 'bullets', label: [e.title, e.subtitle].filter(Boolean).join(' – ') || sec.title, sec, e, before: e.bullets, points: splitLines(e.bullets) });
+    }
+    const skills = R.sections.find((s) => s.type === 'skills' && !s.hidden);
+    if (!work.length && !skills) { toast('Add a summary, some job or project points, or skills first.'); return; }
+    const total = work.reduce((n, w) => n + w.points.length, 0);
+
+    // Progress, with a way to stop.
+    let stop = false, done = 0, summaryKept = false;
+    const msg = h('p', { class: 'hint' }, 'Starting…');
+    const bar = h('div', { class: 'rsm-tl-bar' }, h('i'));
+    const prog = h('div', { class: 'modal-bg' }, h('div', { class: 'modal', role: 'dialog', 'aria-label': 'Rewriting for this job' },
+      h('h3', {}, 'Rewriting your resume for this job'), msg, bar,
+      h('div', { class: 'foot' }, h('button', { class: 'btn', type: 'button', onclick: () => { stop = true; msg.textContent = 'Stopping after this part…'; } }, 'Stop'))));
+    document.body.append(prog);
+    const results = [];
+    const statusFor = (label) => (s) => { msg.textContent = /download|check|start/i.test(s) ? s : `Rewriting ${label} (${Math.min(done + 1, total)} of ${total})…`; bar.firstChild.style.width = Math.round(done / total * 100) + '%'; };
+    const RULES = 'Keep the meaning, every fact and every number exactly. Do not add skills, tools, numbers or results that are not in the original.';
+    // Up to three tries per sentence or point; a try that fails the checks is thrown away. null = keep the original.
+    async function rewriteOne(system, prompt, original, status, maxTokens, scope = original) {
+      for (const temperature of [0.3, 0.6, 0.15]) {
+        const raw = (await ask(system, prompt, { onStatus: status, maxTokens, temperature })).split('\n').map((l) => l.replace(/^\s*[-•*▪●◦–]\s*/, '').trim()).find(Boolean) || '';
+        const t = raw.replace(/^["'“]|["'”]$/g, '').replace(/^(summary|sentence|point|rewritten( point| sentence)?):\s*/i, '').trim();
+        const bad = t ? problems(original, t, notHave, scope) : ['is empty'];
+        if (!bad.length) return t;
+        console.debug('Resume rewrite rejected:', bad.join('; '), '|', t);
+      }
+      return null;
+    }
+    try {
+      for (const w of work) {
+        if (stop) break;
+        if (w.kind === 'summary') {
+          // One sentence at a time, like the points: a sentence that fails the checks keeps its wording.
+          const status = statusFor('the summary');
+          const out = [];
+          let kept = 0;
+          for (const sn of w.points) {
+            if (stop) { out.push(sn); continue; }
+            status('');
+            const ns = await rewriteOne(`You rewrite one sentence of a resume summary so it speaks to a job. Keep it one sentence, confident and specific, no "I", no clichés. ${RULES} Reply with the sentence only.`,
+              `Target job: ${role}\nWords from the job ad that this person really has (use them where they fit): ${keys}\n\nSentence to rewrite: ${sn}`, sn, status, 80, fullText());
+            done++;
+            if (ns) out.push(/[.!?]$/.test(ns) ? ns : ns + '.'); else { out.push(sn); kept++; }
+          }
+          const after = out.join(' ');
+          if (after !== w.before.replace(/\s+/g, ' ').trim()) results.push({ ...w, after, risky: [], kept });
+          else if (kept) summaryKept = true;
+        } else {
+          const status = statusFor(w.label);
+          const out = [];
+          let kept = 0;
+          for (const p of w.points) {
+            if (stop) { out.push(p); continue; }
+            status('');
+            const np = await rewriteOne(`You make one resume bullet point stronger for a job application. One sentence under 30 words, starting with a strong past-tense action verb. Keep every tool, task, number and result it mentions, and add none. Reply with the point only.`,
+              `Target job: ${role}\nThe person's role: ${w.label}\nPoint to rewrite: ${p}`, p, status, 70);
+            done++;
+            // A point that fails the checks keeps its original wording.
+            if (np) out.push(np); else { out.push(p); kept++; }
+          }
+          // The points that matter most for this job go first.
+          const order = out.map((t, i) => ({ t, i, r: relevance(t) })).sort((a, b) => b.r - a.r || a.i - b.i).map((x) => x.t);
+          const after = order.join('\n');
+          if (after !== w.points.join('\n')) results.push({ ...w, after, risky: [], kept });
+        }
+      }
+    } catch (err) {
+      console.error(err);
+      toast('The AI could not finish: ' + (err.message || err), 5000);
+    }
+    prog.remove();
+    if (!results.length && stop) return;
+
+    // Skills: the ones the job asks for go first (no AI needed), and missing job words can be added by hand.
+    let skillsAfter = null;
+    if (skills?.text.trim()) {
+      const { splitTags } = await import('./model.js');
+      const jdl = jdText.toLowerCase();
+      const tags = splitTags(skills.text);
+      const score = (t) => (jdl.includes(t.toLowerCase()) ? 0 : 1);
+      const sorted = [...tags].sort((a, b) => score(a) - score(b));
+      if (sorted.join('|') !== tags.join('|')) skillsAfter = sorted.join(', ');
+    }
+    if (!results.length && !skillsAfter && !m.missing.length) { toast('Your resume already fits this job well: nothing to change.'); return; }
+
+    // Review: every change side by side; nothing is applied until the visitor says so.
+    const rows = [];
+    if (summaryKept) rows.push(h('div', { class: 'rsm-tl-row' }, h('strong', {}, 'Summary: kept as it was'),
+      h('p', { class: 'hint' }, 'Every version the AI wrote added skills or facts that are not in your resume, so your summary was left alone. You can edit it by hand with the job in mind, or try “Improve my summary” in Content.')));
+    rows.push(...results.map((r) => {
+      const use = h('input', { type: 'checkbox', checked: !r.risky.length });
+      const ta = h('textarea', { rows: Math.min(10, Math.max(3, r.after.split('\n').length + 1)) });
+      ta.value = r.after;
+      r.use = use; r.ta = ta;
+      return h('div', { class: 'rsm-tl-row' },
+        h('label', { class: 'rsm-tl-head' }, use, h('strong', {}, r.label)),
+        r.risky.length ? h('p', { class: 'rsm-tl-warn' }, `Check this one: it ${r.risky.join('; ')}. It is unticked; fix the text and tick it if you want to use it.`) : null,
+        r.kept ? h('p', { class: 'hint' }, `${r.kept} point${r.kept > 1 ? 's' : ''} kept ${r.kept > 1 ? 'their' : 'its'} original wording, because the AI's version changed a fact or number.`) : null,
+        h('div', { class: 'rsm-tl-cols' },
+          h('div', {}, h('div', { class: 'lbl' }, 'Now'), h('div', { class: 'rsm-tl-old' }, r.before)),
+          h('div', {}, h('div', { class: 'lbl' }, 'For this job'), ta)));
+    }));
+    let skillUse = null;
+    if (skillsAfter) {
+      skillUse = h('input', { type: 'checkbox', checked: true });
+      rows.push(h('div', { class: 'rsm-tl-row' }, h('label', { class: 'rsm-tl-head' }, skillUse, h('strong', {}, 'Skills: put the ones this job asks for first')),
+        h('div', { class: 'rsm-tl-old' }, skillsAfter)));
+    }
+    // Only words that could be a skill: not everyday job-ad words ("build", "team", "title") or two-word bits of them.
+    const notHaveStems = new Set(notHave.map(stem));
+    const skillish = (k) => k.length > 1 && k.split(' ').every((w) => !PLAIN.has(w) && notHaveStems.has(stem(w)));
+    const addKw = m.missing.filter(skillish).slice(0, 16).map((k) => ({ k, box: h('input', { type: 'checkbox' }) }));
+    if (addKw.length && skills) rows.push(h('div', { class: 'rsm-tl-row' },
+      h('strong', {}, 'Job words missing from your resume'),
+      h('p', { class: 'hint' }, 'Tick only the ones you really have; they are added to your skills.'),
+      h('div', { class: 'rsm-tl-kw' }, addKw.map(({ k, box }) => h('label', { class: 'check' }, box, ' ' + k)))));
+
+    const apply = (target) => {
+      const byId = (secId) => target.sections.find((s) => s.id === secId);
+      for (const r of results) {
+        if (!r.use.checked) continue;
+        const sec = byId(r.sec.id); if (!sec) continue;
+        if (r.kind === 'summary') sec.text = r.ta.value.trim();
+        else { const e = sec.items.find((x) => x.id === r.e.id); if (e) e.bullets = r.ta.value.trim(); }
+      }
+      const sk = skills && byId(skills.id);
+      if (sk) {
+        if (skillUse?.checked) sk.text = skillsAfter;
+        const extra = addKw.filter((x) => x.box.checked).map((x) => x.k);
+        if (extra.length) sk.text = [sk.text.trim(), ...extra].filter(Boolean).join(', ');
+      }
+      return target;
+    };
+    const choice = await modal('Your resume, rewritten for this job', h('div', { class: 'rsm-tl' },
+      h('p', { class: 'hint' }, 'Read each change and fix anything that is not true before you use it. Untick what you want to keep as it was.'), ...rows),
+    [{ label: 'Cancel', value: null }, { label: 'Apply here', value: 'here' }, { label: 'Save as a copy for this job', primary: true, value: 'copy' }]);
+    if (!choice) return;
+    if (choice === 'copy') {
+      const c = apply(JSON.parse(snap()));
+      c.id = uid();
+      const role = (jdText.match(/(?:job title|position|role)\s*[:\-–]\s*([^\n.]{3,50})/i) || [])[1];
+      c.name = (R.name + ' – ' + (role ? role.trim() : 'for a job')).slice(0, 60);
+      useResume(c, 'Saved as a new resume for this job. Your original is unchanged.');
+    } else {
+      apply(R); changed(true); toast('Applied. Undo brings back the old text.', 3600);
+    }
   }
   async function offer(title, text) {
     const ta = h('textarea', { rows: 8, style: { width: '100%' } });
@@ -448,16 +668,27 @@ export function mount(el, ctx) {
         m.missing.length ? h('div', {}, h('div', { class: 'lbl' }, 'Missing'), h('div', { class: 'rsm-kw' }, m.missing.map((k) => h('span', { class: 'miss' }, k)))) : null,
         m.found.length ? h('div', {}, h('div', { class: 'lbl' }, 'Found'), h('div', { class: 'rsm-kw' }, m.found.map((k) => h('span', {}, k)))) : null].filter(Boolean));
     };
+    const tailorBtn = h('button', { class: 'btn primary rsm-tailor', type: 'button', onclick: async () => {
+      jd = jdBox.value;
+      if (jd.trim().length < 40) { toast('Paste the full job description first.'); jdBox.focus(); return; }
+      tailorBtn.disabled = true;
+      try { await tailorToJob(jd); } finally { tailorBtn.disabled = false; }
+    } }, h('span', { html: icon('ai') }), 'Rewrite my resume for this job');
     jdBox.addEventListener('input', debounce(runJd, 300));
+    // A pasted job description means the rewrite is likely next: start loading the AI model now.
+    jdBox.addEventListener('input', () => { if (jdBox.value.trim().length > 150) import('../../lib/llm.js').then((m) => m.warmAI()); });
     runJd();
     pane.replaceChildren(
       h('div', { class: 'rsm-checkhead' }, ring, h('div', {}, h('h3', {}, score >= 85 ? 'Looking great' : score >= 65 ? 'Good, with a few things to fix' : 'Needs some work'), h('p', { class: 'hint' }, 'Checked on this device against common recruiter and ATS advice.'))),
       h('ul', { class: 'rsm-issues' }, items.sort((a, b) => order[a.level] - order[b.level]).map((it) => h('li', { class: it.level }, h('span', { class: 'dot' }), h('div', {}, it.text, it.where ? h('div', { class: 'where' }, it.where) : null)))),
       h('h3', { class: 'rsm-h' }, 'Match a job'), jdBox, jdOut,
+      h('div', { class: 'rsm-tailorbox' }, tailorBtn,
+        h('p', { class: 'hint' }, 'AI rewrites your summary and job points around this job, using only what is already in your resume, and puts the matching skills first. You see every change before it is used, and can save it as a separate copy.')),
       h('h3', { class: 'rsm-h' }, 'AI writing help'),
-      h('p', { class: 'hint' }, aiState === 'unavailable'
-        ? 'Your browser has no built-in AI, so the writing buttons are hidden. In recent Chrome or Edge on a computer, “Improve these points” and “Write a summary” buttons appear in Content. Everything else works without AI.'
-        : aiState === 'available' ? 'Your browser\'s built-in AI is ready. Look for the ✦ buttons in Content (summary, points and skills). It runs on this device; nothing is uploaded.'
+      h('p', { class: 'hint' }, aiState === 'available'
+        ? 'Your browser\'s built-in AI is ready. Look for the ✦ buttons in Content (summary, points and skills). It runs on this device; nothing is uploaded.'
+        : aiState === 'unavailable'
+          ? 'The ✦ buttons in Content (summary, points and skills) and “Rewrite my resume for this job” use a free AI model (Qwen3.5) that runs in your browser. It downloads once (about 550 MB), then works offline. Nothing is uploaded.'
           : 'Your browser can download its built-in AI model once (free, runs on this device). Use the ✦ buttons in Content to start.'),
       h('h3', { class: 'rsm-h' }, 'Spelling'),
       h('p', { class: 'hint' }, 'Words your browser does not know are underlined in red as you type; right-click one for suggestions. Common resume misspellings are also listed above.'));

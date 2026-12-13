@@ -63,7 +63,7 @@ async function makeTranslator(src, tgt, onStatus) {
         // These small models skip text when given several sentences at once, so translate one sentence at a time.
         const chunks = (t.match(/[^.!?。！？।]+[.!?。！？।]*\s*/g) || [t]).map((x) => x.trim()).filter(Boolean);
         const outs = [];
-        for (const c of chunks) outs.push((await st.model(st.prefix + c, { max_new_tokens: 512 }))[0].translation_text);
+        for (const c of chunks) { const r = await st.model(st.prefix + c, { max_new_tokens: 512 }); outs.push((Array.isArray(r) ? r[0] : r).translation_text); }
         t = outs.join(' ');
       }
       return t;

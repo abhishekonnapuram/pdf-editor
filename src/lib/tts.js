@@ -10,14 +10,17 @@ export const VOICES = [
 ];
 export const RATE = 24000;
 
-let modelP = null;
-async function model(onStatus) {
+let modelP = null, ttsStatus = () => {};
+/** Starts loading the voice model early (e.g. while the visitor types). */
+export function warmVoice() { model().catch(() => {}); }
+async function model(onStatus = () => {}) {
+  ttsStatus = onStatus;
   modelP ||= (async () => {
     await transformers(); // sets the ONNX runtime location shared with kokoro-js
     const { KokoroTTS } = await import('kokoro-js');
     return KokoroTTS.from_pretrained('onnx-community/Kokoro-82M-v1.0-ONNX', {
       dtype: 'q8', device: 'wasm',
-      progress_callback: (p) => { if (p.status === 'progress' && p.file?.endsWith('.onnx')) onStatus(`Downloading the voice model ${Math.round(p.progress || 0)}% (about 90 MB, only once)…`); }
+      progress_callback: (p) => { if (p.status === 'progress' && p.file?.endsWith('.onnx')) ttsStatus(`Downloading the voice model ${Math.round(p.progress || 0)}% (about 90 MB, only once)…`); }
     });
   })();
   modelP.catch(() => { modelP = null; });

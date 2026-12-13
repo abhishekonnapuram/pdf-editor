@@ -1,5 +1,5 @@
 // Free text AI that runs on the visitor's device: the model built into Chrome / Edge when there is one,
-// otherwise a small open model (Qwen2.5 0.5B Instruct, Apache-2.0) downloaded once and run in the browser.
+// otherwise a small open model (Qwen3.5 0.8B, Apache-2.0; Qwen2.5 0.5B as a fallback) downloaded once and run in the browser.
 // Nothing is sent to a server.
 import { builtinAI, builtinAIStatus } from './ai.js';
 
@@ -14,7 +14,7 @@ export async function aiKind() {
 export const AI_NOTE = {
   builtin: 'Uses the AI built into your browser. Free and private: nothing leaves your device.',
   'builtin-download': 'Uses the AI built into your browser. It downloads once the first time (Chrome / Edge), then works offline.',
-  local: 'Runs a small open AI model in your browser. It downloads once (about 500–800 MB), then works offline. Nothing leaves your device.'
+  local: 'Runs a small open AI model (Qwen3.5) in your browser. It downloads once (about 550 MB), then works offline. Nothing leaves your device.'
 };
 
 // The local model runs in a worker (see llm.worker.js); the setup that worked last time is tried first.
@@ -28,7 +28,7 @@ function localGenerate(messages, { onStatus, onToken, maxTokens, temperature }) 
   return new Promise((resolve, reject) => {
     const on = (e) => {
       const m = e.data;
-      if (m.id !== id) return;
+      if (m.id !== id && !m.all) return;
       if (m.status) onStatus(m.status);
       if (m.cfg) try { localStorage.setItem(CFG_KEY, JSON.stringify(m.cfg)); } catch { /* storage blocked */ }
       if (m.token != null) onToken?.(m.token);
@@ -36,8 +36,18 @@ function localGenerate(messages, { onStatus, onToken, maxTokens, temperature }) 
       if (m.error) { worker.removeEventListener('message', on); reject(new Error(m.error)); }
     };
     worker.addEventListener('message', on);
-    worker.postMessage({ id, messages, maxTokens, temperature, hint });
+    worker.postMessage({ id, messages, maxTokens, temperature, hint, warm: !messages });
   });
+}
+
+/**
+ * Starts loading the on-device model in the background when the visitor is about to use it, so the wait
+ * happens while they are still typing. Skipped when the browser has its own AI or the visitor saves data.
+ */
+let warming = null;
+export function warmAI() {
+  if (warming || navigator.connection?.saveData) return;
+  warming = aiKind().then((k) => k === 'local' ? localGenerate(null, { onStatus: () => {} }) : null).catch(() => { warming = null; });
 }
 
 /**

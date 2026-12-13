@@ -85,3 +85,15 @@ export const SLUGS = {
 
 /** The tool's page address, e.g. "/merge-pdf/" (or the in-app address when it has no page). */
 export const toolUrl = (id) => (SLUGS[id] ? `/${SLUGS[id]}/` : `/#/tool/${id}`);
+
+// Extra pages for common searches (see EXTRA in content.js), each opening one tool.
+export const EXTRA_SLUGS = {
+  'image-to-pdf': 'jpg-to-pdf',
+  'compress-pdf-to-100kb': 'compress',
+  'reduce-image-size-in-kb': 'compress-image',
+  'resize-photo-for-online-form': 'resize-image',
+  'tailor-resume-to-job-description': 'resume-builder',
+  'resume-checker': 'resume-builder',
+  'white-background-photo': 'remove-background',
+  'subtitle-generator': 'audio-to-text'
+};

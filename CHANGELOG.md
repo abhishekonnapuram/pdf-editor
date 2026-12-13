@@ -3,6 +3,69 @@
 All notable changes to EditSupreme, newest first. Versions follow `package.json`
 (major.minor.patch: a new minor version adds tools or features, a patch fixes or tweaks).
 
+## [1.5.0] – 2026-12-13
+
+### Added
+- **Resume builder in the main menu**, on its own next to AI Assistant (desktop and phone menu).
+- **Rewrite my resume for this job** (Resume builder → Check & improve → Match a job):
+  - Paste a job description and AI rewrites the summary and every job or project point for that job.
+  - The points the job cares about move to the top, and matching skills go first.
+  - Missing job words can be added to skills, but only the ones the person ticks.
+  - Every change is shown side by side before it is used, and can be saved as a separate copy (for example “My resume – Frontend Engineer”).
+  - **No made-up facts:** each rewritten sentence or point is checked in code. A rewrite fails if it:
+    - adds or drops a number;
+    - claims a job requirement that is not in the resume;
+    - names a tool the original point did not mention;
+    - leaves out most of the original details;
+    - claims a rank such as “senior”.
+
+    Failed rewrites are tried again, then the original wording is kept.
+- **AI models start loading early**, while the visitor is still getting ready, so less of the first-time download happens after they press the button:
+  - Remove background and Audio to text: as soon as files are added;
+  - Voice-over: while the text is typed;
+  - AI Writer: while the description is typed;
+  - Resume rewrite: when a job description is pasted.
+
+  This is skipped when the browser has its own AI or the visitor has turned on data saving.
+- **Four new search landing pages:**
+  - `/tailor-resume-to-job-description/`;
+  - `/resume-checker/`;
+  - `/white-background-photo/`;
+  - `/subtitle-generator/`.
+
+- **Search with suggestions while typing**, on the home page and from a new search button in the header on every page (or press `/` or Ctrl+K):
+  - lists the best-matching tools with their icon and a short description;
+  - arrow keys and Enter pick a tool;
+  - allows for typos (“pasport photo”), plurals and everyday words (jpeg → JPG, cv → resume, combine → merge, bg → background);
+  - when nothing matches, offers the AI Assistant.
+- **Resume builder tile** in “What do you want to work on?” on the home page.
+
+### Changed
+- **Every tool opens at its own address**, for example `editsupreme.com/compress-pdf/` rather than `/#/tool/compress`:
+  - Moving between tools changes the address without reloading the page.
+  - The tab title, Google description and link address follow the tool, and the tool's page text is shown under it.
+  - Every link in the app (menus, tool cards, search, footer) points to the real page, so search engines can follow them.
+  - Old `#/tool/…` links still work and switch to the new address.
+  - Back, forward and the “leave with unsaved work?” question work as before.
+  - Each tool page has a single H1 heading.
+- **New home page text.**
+  - The hero names every area of the site (PDFs, photos, passport photos, resumes, design and AI), with a “Build your resume” button and quick links to popular tools.
+  - The page text below has an “Everything you can do on EditSupreme” section: six areas, each with a description and links to its main tools.
+  - Added a “Why people use EditSupreme” list and new questions about the AI tools, resume tailoring and phones.
+  - The home page has one H1 heading.
+  - The meta description, footer, menu-group descriptions and installed-app name now cover resumes and AI as well as PDFs.
+- Resume builder page: new description and questions about tailoring a resume to a job.
+- **On-device text AI uses Qwen3.5 0.8B** (March 2026, about 550 MB), a newer and smarter model than Qwen2.5 0.5B, which stays as a fallback for devices where the new one fails its self-test.
+- **AI writing buttons in the resume builder work in every browser**, using the on-device model when the browser has no built-in AI (before, they only appeared in Chrome / Edge with built-in AI).
+- **AI libraries updated to the latest versions:**
+  - Transformers.js 3.7 → 4.3 (new WebGPU runtime; ONNX Runtime 1.31);
+  - Tesseract.js 5 → 7 (text recognition, 15–35% faster);
+  - MediaPipe Tasks Vision 1.1 → 1.4 (face detection).
+- Loading messages say “Loading the AI model” and give the first-time download size, as the same message shows when the model loads from the device.
+
+### Fixed
+- Background removal and translation read the new single-result format of Transformers.js 4.
+
 ## [1.4.1] – 2026-12-13
 
 ### Changed

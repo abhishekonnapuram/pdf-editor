@@ -88,6 +88,10 @@ img, canvas { display: block; }
 .drawer a { padding: 11px 12px; border-radius: 10px; text-decoration: none; color: var(--text); font-weight: 600; }
 .drawer a:hover, .drawer a:focus-visible { background: var(--surface-2); outline: none; }
 .drawer a.navhot { color: var(--accent); }
+.topnav a.navresume, .drawer a.navresume { color: var(--c-design); }
+.drawer a.navresume { display: flex; align-items: center; gap: 10px; }
+.drawer a.navresume .mi { width: 20px; height: 20px; display: inline-grid; place-items: center; }
+.drawer a.navresume .mi svg { width: 20px; height: 20px; }
 @keyframes slidein { from { transform: translateX(-100%); } }
 @keyframes fadein { from { opacity: 0; } }
 
@@ -117,7 +121,7 @@ img, canvas { display: block; }
 
 /* ---------- home ---------- */
 .wrap { max-width: 1240px; margin: 0 auto; padding: 0 16px; }
-.herowrap { position: relative; overflow: hidden; isolation: isolate; border-bottom: 1px solid var(--line);
+.herowrap { position: relative; isolation: isolate; z-index: 2; border-bottom: 1px solid var(--line);
   background:
     radial-gradient(60% 70% at 12% 10%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 70%),
     radial-gradient(50% 60% at 90% 20%, color-mix(in srgb, var(--c-intel) 18%, transparent), transparent 70%),
@@ -140,7 +144,7 @@ img, canvas { display: block; }
 .stat { display: flex; flex-direction: column; align-items: center; }
 .stat b { font-size: 22px; letter-spacing: -.02em; }
 .stat span { font-size: 12.5px; color: var(--muted); }
-.heroart { position: absolute; inset: 0; pointer-events: none; z-index: -1; }
+.heroart { position: absolute; inset: 0; pointer-events: none; z-index: -1; overflow: hidden; }
 .floater { position: absolute; width: 58px; height: 58px; border-radius: 16px; display: grid; place-items: center; color: var(--tc);
   background: color-mix(in srgb, var(--surface) 85%, transparent); border: 1px solid color-mix(in srgb, var(--tc) 30%, var(--line));
   box-shadow: 0 10px 30px color-mix(in srgb, var(--tc) 22%, transparent); animation: bob 7s ease-in-out infinite; }
@@ -1090,3 +1094,55 @@ main.wrap { padding-bottom: 84px; }
   .am-canvas { max-height: 56vh; }
 }
 @media (max-width: 560px) { .am-grid, .am-grid4 { grid-template-columns: 1fr 1fr; } }
+
+/* Resume: rewrite for a job */
+.rsm-tailorbox { margin: 12px 0 4px; padding: 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-2); }
+.rsm-tailorbox .btn { display: inline-flex; align-items: center; gap: 8px; }
+.rsm-tailorbox .btn span { width: 18px; height: 18px; display: inline-grid; }
+.rsm-tailorbox .hint { margin: 8px 0 0; }
+.rsm-tl-bar { height: 6px; border-radius: 3px; background: var(--surface-2); overflow: hidden; margin: 10px 0 4px; }
+.rsm-tl-bar i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .3s ease; }
+.modal:has(.rsm-tl) { width: min(920px, 96vw); }
+.rsm-tl { max-height: 62vh; overflow-y: auto; display: grid; gap: 12px; padding-right: 4px; }
+.rsm-tl-row { border: 1px solid var(--line); border-radius: 10px; padding: 12px; display: grid; gap: 8px; }
+.rsm-tl-head { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+.rsm-tl-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+@media (max-width: 640px) { .rsm-tl-cols { grid-template-columns: 1fr; } }
+.rsm-tl-cols .lbl { font-size: 12.5px; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
+.rsm-tl-old { white-space: pre-wrap; font-size: 13.5px; color: var(--muted); background: var(--surface-2); border-radius: 8px; padding: 8px 10px; line-height: 1.5; }
+.rsm-tl textarea { width: 100%; font: inherit; font-size: 13.5px; line-height: 1.5; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--text); resize: vertical; box-sizing: border-box; }
+.rsm-tl-warn { margin: 0; font-size: 13px; color: var(--danger); }
+.rsm-tl-kw { display: flex; flex-wrap: wrap; gap: 6px 14px; }
+
+/* Home: quick links under the hero, and the "everything you can do" areas in the page text. */
+.popular { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 14px; margin: 14px 0 4px; font-size: 14px; color: var(--muted); }
+.popular a { color: var(--text); font-weight: 600; text-decoration: none; border-bottom: 1px dashed var(--line); }
+.popular a:hover { color: var(--accent); border-color: var(--accent); }
+.seoareas { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; margin: 10px 0 8px; }
+.seoarea { border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; background: var(--bg); }
+.seoarea h3 { margin: 0 0 6px; }
+.seolinks { display: flex; flex-wrap: wrap; gap: 6px 12px; font-size: 14px; font-weight: 600; margin: 0; }
+.seowhy { margin: 0 0 8px; }
+.seowhy li { margin: 4px 0; }
+
+/* Tool search: suggestions while typing (home page and the search button in the header). */
+.search .suggest { position: absolute; left: 0; right: 0; top: calc(100% + 6px); z-index: 60; margin: 0; padding: 6px; list-style: none; text-align: left;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 18px 44px rgba(10, 15, 30, .18); max-height: min(430px, 60vh); overflow: auto; }
+.suggest a { display: flex; gap: 12px; align-items: center; padding: 9px 10px; border-radius: 10px; color: var(--text); text-decoration: none; }
+.suggest [aria-selected="true"] a, .suggest a:hover { background: color-mix(in srgb, var(--accent) 10%, transparent); }
+.suggest .mi { width: 34px; height: 34px; flex: none; display: grid; place-items: center; border-radius: 9px; color: var(--tc); background: color-mix(in srgb, var(--tc) 14%, transparent); }
+.suggest .mi svg { width: 18px; height: 18px; }
+.suggest .st { display: flex; flex-direction: column; min-width: 0; }
+.suggest .st b { font-size: 15px; }
+.suggest .st small { color: var(--muted); font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.suggest .none { padding: 12px; color: var(--muted); font-size: 14px; }
+.linkbtn { background: none; border: 0; padding: 0; font: inherit; font-weight: 600; color: var(--accent); cursor: pointer; text-decoration: underline; }
+.searchbtn { flex: none; }
+.searchpop-bg { position: fixed; inset: 0; z-index: 300; display: flex; justify-content: center; align-items: flex-start; padding: 11vh 14px 14px; background: rgba(10, 15, 30, .45); }
+.searchpop { width: min(640px, 100%); padding: 14px; border-radius: 18px; background: var(--surface); box-shadow: 0 24px 60px rgba(10, 15, 30, .3); }
+.searchpop .search { width: 100%; margin: 0; }
+.searchpop .search input { box-shadow: none; }
+.searchpop .suggest { position: static; border: 0; box-shadow: none; padding: 6px 0 0; max-height: 58vh; }
+.searchpop .hint { margin: 10px 4px 2px; font-size: 13px; color: var(--muted); }
+/* "What do you want to work on?": the Resume builder tile is a link styled like the group tiles. */
+a.findtile { text-decoration: none; }

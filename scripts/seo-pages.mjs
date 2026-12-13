@@ -3,8 +3,8 @@
 // its own title, description, structured data and a readable section about the tool. See src/seo/.
 import { pathToFileURL } from 'node:url';
 import { resolve } from 'node:path';
-import { SLUGS } from '../src/seo/slugs.js';
-import { CONTENT, EXTRA, COMMON_Q } from '../src/seo/content.js';
+import { SLUGS, EXTRA_SLUGS } from '../src/seo/slugs.js';
+import { CONTENT, EXTRA, COMMON_Q, HOME } from '../src/seo/content.js';
 import { INFO_PAGES } from '../src/seo/pages.js';
 
 const SITE = 'https://editsupreme.com';
@@ -33,6 +33,8 @@ export function seoPages() {
       const { TOOLS, CATEGORIES } = await import(pathToFileURL(regPath).href);
       const catName = Object.fromEntries(CATEGORIES);
       const missing = TOOLS.filter((t) => !SLUGS[t.id] || !CONTENT[t.id]).map((t) => t.id);
+      // The app finds the tool for each extra page from EXTRA_SLUGS, so it must list every one of them.
+      for (const e of EXTRA) if (EXTRA_SLUGS[e.slug] !== e.tool) this.error(`EXTRA_SLUGS in src/seo/slugs.js needs '${e.slug}': '${e.tool}'`);
       if (missing.length) this.warn('No search page text for: ' + missing.join(', '));
 
       const index = bundle['index.html'];
@@ -121,25 +123,26 @@ ${p.html}
       }
 
       // The home page: structured data about the site, and a list of every tool's page.
-      const homeQ = [
-        ['What is EditSupreme?', 'A free set of PDF, image, design and AI tools that run in your web browser. Edit, convert, compress, merge, sign and protect PDFs, edit photos, remove backgrounds and make passport photos, without uploading your files.'],
-        ...COMMON_Q,
-        ['Can I install it as an app?', 'Yes. Use “Install” in your browser to add EditSupreme to your phone or computer; it then works offline too.']
-      ];
+      const homeQ = [...HOME.q.slice(0, 1), ...COMMON_Q, ...HOME.q.slice(1)];
+      const homeLink = (l) => { const [id, text] = Array.isArray(l) ? l : [l]; const t = TOOLS.find((x) => x.id === id); return t && SLUGS[id] ? `<a href="/${SLUGS[id]}/">${esc(text || t.name)}</a>` : ''; };
       let home = base.replace('</head>', ld({ '@context': 'https://schema.org', '@graph': [
         { '@type': 'WebSite', name: 'EditSupreme', url: SITE + '/' },
         org,
-        { '@type': 'WebApplication', name: 'EditSupreme', url: SITE + '/', description: 'Free PDF, image, design and AI tools that run privately in your browser.', applicationCategory: 'BusinessApplication', operatingSystem: 'Any (web browser)', isAccessibleForFree: true, offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' } },
+        { '@type': 'WebApplication', name: 'EditSupreme', url: SITE + '/', description: 'Free PDF, image, resume, design and AI tools that run privately in your browser.', applicationCategory: 'BusinessApplication', operatingSystem: 'Any (web browser)', isAccessibleForFree: true, offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' } },
         faqLd(homeQ)
       ] }) + '\n</head>');
       home = home.replace('<div id="app"></div>', `<div id="app"></div>
 <section id="seo" class="seo" data-tool="home">
   <div class="wrap">
-    <h1>Free online PDF, image and AI tools</h1>
-    <p class="seolead">EditSupreme puts ${TOOLS.length} free tools in one place: edit, merge, split, compress and convert PDFs; resize, compress and convert images; remove backgrounds, make passport photos and design social posts. Everything runs in your browser, so your files stay private.</p>
-    <h3>All free tools</h3>
+    <h1>${esc(HOME.h1)}</h1>
+    <p class="seolead">${esc(HOME.lead.replace('{n}', TOOLS.length))}</p>
+    <h2>Everything you can do on EditSupreme</h2>
+    <div class="seoareas">${HOME.areas.map((x) => `<div class="seoarea"><h3>${esc(x.h)}</h3><p>${esc(x.p)}</p><p class="seolinks">${x.links.map(homeLink).join('')}</p></div>`).join('')}</div>
+    <h2>Why people use EditSupreme</h2>
+    <ul class="seowhy">${HOME.why.map(([t, d]) => `<li><b>${esc(t)}.</b> ${esc(d)}</li>`).join('')}</ul>
+    <h2>All free tools</h2>
     ${directory()}
-    <h3>Questions</h3>
+    <h2>Questions</h2>
     <div class="seofaq">${faqHtml(homeQ)}</div>
   </div>
 </section>`);
