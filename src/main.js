@@ -3,6 +3,7 @@ import { registerSW } from 'virtual:pwa-register';
 import { h, dropzone, fileList, optionsForm, progressBox, resultView, toast } from './lib/ui.js';
 import { icon } from './lib/icons.js';
 import { TOOLS, CATEGORIES, CAT_COLOR, toolById, loadTool } from './tools/registry.js';
+import { adSlot } from './lib/ads.js';
 import { toolUrl, SLUGS, EXTRA_SLUGS } from './seo/slugs.js';
 
 registerSW({ immediate: true });
@@ -82,6 +83,8 @@ async function showPageText() {
   if (h1) { const h2 = document.createElement('h2'); h2.textContent = h1.textContent; h1.replaceWith(h2); }
   const foot = app.querySelector('footer.footer');
   if (foot) foot.before(sec); else app.append(sec);
+  // One ad at the end of a tool's guide text (never on the home page, which has its own place).
+  if (sec.dataset.tool !== 'home' && !sec.querySelector('.adslot')) { const ad = adSlot('article'); if (ad) (sec.querySelector('.wrap') || sec).append(ad); }
 }
 let handoff = null; // files passed from one tool's result to the next tool
 let installPrompt = null;
@@ -100,14 +103,24 @@ if ('launchQueue' in window) {
   });
 }
 
-// Four easy groups so people can find a tool: PDF, image, editing & design, AI.
+// Five easy groups so people can find a tool: PDF, image, editing & design, AI, and more (everyday, video & audio).
+// Each tool is in exactly one group.
 const PDF_CATS = ['organize', 'optimize', 'convert', 'edit', 'security', 'intel', 'workflows'];
-const AI_POWERED = ['remove-background', 'upscale-image', 'blur-face', 'ocr', 'translate', 'summarize', 'font-finder', 'image-hd', 'screenshot-to-template', 'image-to-layers', 'image-to-editable'];
+const AI_POWERED = ['remove-background', 'upscale-image', 'blur-face', 'ocr', 'translate', 'summarize', 'font-finder', 'image-hd', 'screenshot-to-template', 'image-to-layers', 'image-to-editable', 'audio-to-text', 'ai-voiceover', 'ai-video-ad'];
+// "More tools": documents & everyday helpers, and video & audio, which do not fit PDF, image, design or AI.
+const MORE_COLS = [
+  ['Office documents', ['wordcraft', 'gridcraft', 'deckcraft', 'pdfcraft', 'compress-word', 'compress-excel', 'compress-powerpoint']],
+  ['Documents & everyday', ['resume-builder', 'invoice-generator', 'exam-form-kit', 'id-card-print', 'image-to-text', 'qr-code']],
+  ['Video & audio', ['video-to-mp3', 'audio-to-text', 'ai-voiceover', 'ai-video-ad']]
+];
+const MORE = MORE_COLS.flatMap(([, ids]) => ids);
+const notMore = (t) => !MORE.includes(t.id);
 const GROUPS = [
-  { id: 'pdf', name: 'PDF tools', icon: 'page', color: 'var(--c-convert)', blurb: 'Merge, split, compress, convert, protect', has: (t) => PDF_CATS.includes(t.cat) && !t.server },
-  { id: 'image', name: 'Image tools', icon: 'image', color: 'var(--c-image)', blurb: 'Compress, resize, remove background, passport & exam photos', has: (t) => t.cat === 'image' },
-  { id: 'design', name: 'Edit & Design', icon: 'pen', color: 'var(--c-design)', blurb: 'Design posts, photo, video and audio apps, resume and invoices', has: (t) => t.cat === 'design' || t.cat === 'photo' },
-  { id: 'ai', name: 'AI tools', icon: 'ai', color: 'var(--c-ai)', blurb: 'Assistant, chat with PDF, writer, voice-over, speech to text', has: (t) => t.cat === 'ai' }
+  { id: 'pdf', name: 'PDF tools', icon: 'page', color: 'var(--c-convert)', blurb: 'Merge, split, compress, convert, protect', has: (t) => PDF_CATS.includes(t.cat) && !t.server && notMore(t) },
+  { id: 'image', name: 'Image tools', icon: 'image', color: 'var(--c-image)', blurb: 'Compress, resize, remove background, passport & exam photos', has: (t) => t.cat === 'image' && notMore(t) },
+  { id: 'design', name: 'Edit & Design', icon: 'pen', color: 'var(--c-design)', blurb: 'Design posts, fonts, photo, video and audio apps', has: (t) => (t.cat === 'design' || t.cat === 'photo') && notMore(t) },
+  { id: 'ai', name: 'AI tools', icon: 'ai', color: 'var(--c-ai)', blurb: 'Assistant, chat with PDF, writer, smart crop, passport photo', has: (t) => t.cat === 'ai' && notMore(t) },
+  { id: 'more', name: 'More tools', icon: 'grid', color: 'var(--c-organize)', blurb: 'Word, Excel & PowerPoint editors, resume, invoices, QR codes, MP3', has: (t) => MORE.includes(t.id) }
 ];
 const groupTools = (g) => TOOLS.filter(g.has);
 const catName = (id) => (CATEGORIES.find((c) => c[0] === id) || [id, id])[1];
@@ -118,6 +131,10 @@ function menuList(g, onPick) {
   if (g.id === 'pdf') return h('div', { class: 'megacols' }, PDF_CATS.map((c) => {
     const ts = TOOLS.filter((t) => t.cat === c && !t.server);
     return ts.length ? h('div', { class: 'megacol' }, h('div', { class: 'megah' }, catName(c)), ts.map(link)) : null;
+  }));
+  if (g.id === 'more') return h('div', { class: 'megacols' }, MORE_COLS.map(([title, ids]) => {
+    const ts = ids.map((id) => TOOLS.find((t) => t.id === id)).filter(Boolean);
+    return ts.length ? h('div', { class: 'megacol' }, h('div', { class: 'megah' }, title), ts.map(link)) : null;
   }));
   return h('div', { class: 'megalist' }, groupTools(g).map(link));
 }
@@ -175,13 +192,12 @@ function header() {
     GROUPS.map((g) => {
       const box = h('div', { class: 'navgroup' },
         h('button', { type: 'button', class: 'navbtn', 'aria-haspopup': 'true', onclick: (e) => { const was = box.classList.contains('open'); closeAll(); box.classList.toggle('open', !was); e.stopPropagation(); } }, g.name, h('span', { class: 'car', html: icon('down') })),
-        h('div', { class: 'mega' + (g.id === 'pdf' ? ' wide' : '') }, h('div', { class: 'megatitle' }, g.name, h('a', { href: '/', onclick: () => { filter = 'g:' + g.id; closeAll(); setTimeout(() => document.getElementById('tools')?.scrollIntoView({ behavior: 'smooth' }), 300); } }, 'See all ' + groupTools(g).length + ' →')), menuList(g, closeAll)));
+        h('div', { class: 'mega' + (g.id === 'pdf' ? ' wide' : g.id === 'more' ? ' two' : '') }, h('div', { class: 'megatitle' }, g.name, h('a', { href: '/', onclick: () => { filter = 'g:' + g.id; closeAll(); setTimeout(() => document.getElementById('tools')?.scrollIntoView({ behavior: 'smooth' }), 300); } }, 'See all ' + groupTools(g).length + ' →')), menuList(g, closeAll)));
       return box;
     }),
     h('a', { href: toolUrl('exam-form-kit'), class: 'navexam' }, 'Exam forms'),
     h('a', { href: toolUrl('resume-builder'), class: 'navresume' }, 'Resume builder'),
     h('a', { href: toolUrl('assistant'), class: 'navhot' }, 'AI Assistant'),
-    h('a', { href: '/', class: 'navall' }, 'All tools'),
     h('a', { href: '/about/', class: 'navabout' }, 'About us'));
   document.addEventListener('click', (e) => { if (!nav.contains(e.target)) closeAll(); });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeAll(); });
@@ -298,9 +314,18 @@ function openSearch() {
   box.input.focus();
 }
 
+// Tabs for a job rather than a kind of tool: the main tool first, then the others people need for that job.
+const KITS = [
+  { id: 'exam', name: 'Exam forms', tools: ['exam-form-kit', 'exam-photo', 'passport-photo', 'compress-image', 'resize-image', 'crop-image', 'convert-to-jpg', 'jpg-to-pdf', 'compress', 'scan', 'id-card-print', 'merge'] },
+  { id: 'documents', name: 'Documents', tools: ['wordcraft', 'gridcraft', 'deckcraft', 'compress-word', 'compress-excel', 'compress-powerpoint', 'word-to-pdf', 'pdf-to-word', 'excel-to-pdf', 'pdf-to-excel', 'ppt-to-pdf', 'pdf-to-ppt', 'pdfcraft', 'scan', 'image-to-editable', 'image-to-text', 'forms', 'sign', 'edit', 'ocr', 'pdf-to-text', 'compare', 'resume-builder', 'invoice-generator', 'id-card-print'] },
+  { id: 'resume', name: 'Resume', tools: ['resume-builder', 'pdf-to-word', 'word-to-pdf', 'compress', 'edit', 'passport-photo', 'ai-writer', 'merge'] },
+  { id: 'billing', name: 'Billing', tools: ['invoice-generator', 'sign', 'merge', 'compress', 'protect', 'jpg-to-pdf', 'scan', 'qr-code'] }
+].map((k) => ({ ...k, tools: k.tools.filter((id) => TOOLS.some((t) => t.id === id)) }));
+
 function home() {
   const grid = h('div', { class: 'grid' });
-  const inFilter = (t) => filter === 'all' || (filter.startsWith('g:') ? GROUPS.find((g) => 'g:' + g.id === filter)?.has(t) : t.cat === filter);
+  const kitOf = () => (filter.startsWith('k:') ? KITS.find((k) => 'k:' + k.id === filter) : null);
+  const inFilter = (t) => filter === 'all' || (filter.startsWith('k:') ? !!kitOf()?.tools.includes(t.id) : filter.startsWith('g:') ? GROUPS.find((g) => 'g:' + g.id === filter)?.has(t) : t.cat === filter);
   const draw = () => {
     const q = query.toLowerCase();
     drawChips();
@@ -309,7 +334,7 @@ function home() {
       .filter((t) => q || inFilter(t))
       .filter((t) => !q || matches(t, q))
       // Tools whose name or other names contain the whole search come first.
-      .sort((a, b) => !q ? 0 : phrase(b, q) - phrase(a, q))
+      .sort((a, b) => (q ? phrase(b, q) - phrase(a, q) : kitOf() ? kitOf().tools.indexOf(a.id) - kitOf().tools.indexOf(b.id) : 0))
       .map(toolCard));
     if (!grid.children.length) grid.append(h('p', { class: 'status' }, 'No tools match that search.'));
   };
@@ -319,7 +344,8 @@ function home() {
   const chip = (id, label, on) => h('button', { class: 'chip' + (on ? ' on' : ''), type: 'button', onclick: () => { filter = id; draw(); } }, label);
   function drawChips() {
     const inPdf = filter === 'g:pdf' || PDF_CATS.includes(filter);
-    chips.replaceChildren(chip('all', 'All tools', filter === 'all'), ...GROUPS.map((g) => chip('g:' + g.id, g.name, filter === 'g:' + g.id || (g.id === 'pdf' && inPdf))));
+    chips.replaceChildren(chip('all', 'All tools', filter === 'all'), ...GROUPS.map((g) => chip('g:' + g.id, g.name, filter === 'g:' + g.id || (g.id === 'pdf' && inPdf))),
+      ...KITS.map((k) => chip('k:' + k.id, k.name, filter === 'k:' + k.id)));
     sub.replaceChildren(...(inPdf ? [chip('g:pdf', 'All PDF tools', filter === 'g:pdf'), ...PDF_CATS.map((c) => chip(c, catName(c), filter === c))] : []));
     sub.hidden = !inPdf;
   }
@@ -369,6 +395,7 @@ function home() {
       h('div', { class: 'ctaband' },
         h('div', {}, h('h2', {}, 'Your files never leave your device'), h('p', {}, 'No uploads, no accounts, no watermarks. Install EditSupreme and use it like any other app, even offline.')),
         h('a', { class: 'btn big light', href: toolUrl('edit') }, 'Start editing a PDF'))),
+    (() => { const ad = adSlot('home'); return ad && h('section', { class: 'wrap' }, ad); })(),
     h('section', { class: 'wrap' },
       h('div', { class: 'supportband' },
         h('span', { class: 'sbcup', 'aria-hidden': 'true' }, '☕'),
@@ -429,7 +456,7 @@ async function toolPage(id) {
     if (first.classList.contains('result')) return !downloaded;
     return true;
   };
-  const NON_PDF_INPUT = ['creative-apps', 'vectorcraft', 'lightcraft', 'filmcraft', 'effectcraft', 'soundcraft', 'pdfcraft', 'photo-studio', 'font-finder', 'design-studio', 'image-hd', 'word-to-pdf', 'ppt-to-pdf', 'excel-to-pdf', 'html-to-pdf', 'jpg-to-pdf', 'scan', 'workflow', 'assistant', 'passport-photo', 'audio-to-text', 'qr-code', 'invoice-generator', 'resume-builder', 'video-to-mp3'];
+  const NON_PDF_INPUT = ['wordcraft', 'gridcraft', 'deckcraft', 'compress-word', 'compress-excel', 'compress-powerpoint', 'creative-apps', 'vectorcraft', 'lightcraft', 'filmcraft', 'effectcraft', 'soundcraft', 'pdfcraft', 'photo-studio', 'font-finder', 'design-studio', 'image-hd', 'word-to-pdf', 'ppt-to-pdf', 'excel-to-pdf', 'html-to-pdf', 'jpg-to-pdf', 'scan', 'workflow', 'assistant', 'passport-photo', 'audio-to-text', 'qr-code', 'invoice-generator', 'resume-builder', 'video-to-mp3'];
   const imgTools = TOOLS.filter((t) => (t.cat === 'image' && t.id !== 'html-to-image' && t.id !== id) || t.id === 'jpg-to-pdf');
   const tools = TOOLS.filter((t) => !t.server && t.id !== id && !NON_PDF_INPUT.includes(t.id) && t.cat !== 'image');
   // The editing screen is kept (not thrown away) while the result shows, so "Back to editing" and the
@@ -451,12 +478,13 @@ async function toolPage(id) {
     const nodes = [...body.childNodes];
     editing = nodes.length && !(nodes[0].classList?.contains('drop')) ? { nodes, y: window.scrollY } : null;
     if (editing) history.pushState({ ...(history.state || {}), esResult: true }, '', location.href);
-    body.replaceChildren(resultView(outputs, {
+    // The file is ready first; one ad sits below the whole result, away from the Download buttons.
+    body.replaceChildren(...[resultView(outputs, {
       onBack: editing ? () => { if (history.state?.esResult) history.back(); else backToEditing(); } : null,
       note, tools, imgTools,
       onRestart: () => start([]),
       onChain: (tid, files) => { keepPage(); handoff = files; go('#/tool/' + tid); }
-    }));
+    }), adSlot('result')].filter(Boolean));
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 

@@ -10,6 +10,9 @@ public/filmcraft/
 public/effectcraft/
 public/soundcraft/
 public/pdfcraft/
+public/wordcraft/
+public/deckcraft/
+public/gridcraft/
 public/.*-tmp/
 
 # Stock photo API keys (never commit)

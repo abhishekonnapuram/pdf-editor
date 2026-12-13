@@ -3,7 +3,7 @@ import { VitePWA } from 'vite-plugin-pwa';
 import { seoPages } from './scripts/seo-pages.mjs';
 
 // Folders holding the Craft apps' web builds (see scripts/fetch-crafts.mjs).
-const CRAFTS = 'photocraft,vectorcraft,lightcraft,filmcraft,effectcraft,soundcraft,pdfcraft';
+const CRAFTS = 'photocraft,vectorcraft,lightcraft,filmcraft,effectcraft,soundcraft,pdfcraft,wordcraft,deckcraft,gridcraft';
 const CRAFT_PATH = new RegExp(`/(${CRAFTS.replace(/,/g, '|')})/`);
 
 export default defineConfig({

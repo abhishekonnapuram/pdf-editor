@@ -90,6 +90,52 @@ export const CONTENT = {
     q: [['Can it search scanned PDFs?', 'Yes. Text recognition makes scanned pages searchable.'],
       ['Is it free?', 'Yes, with no sign-up.']]
   },
+  'wordcraft': {
+    t: 'Online Word Editor – Edit DOCX Files Free in Your Browser',
+    d: 'Open, edit and save Word documents (DOCX, DOC, ODT, RTF) online with a full word processor. Free, no sign-up, and your file never leaves your device.',
+    i: 'WordCraft is a complete word processor that runs in your browser. Open a Word document, change the text, styles, tables and pictures, and save it again as DOCX, or start a new letter, report or assignment from scratch.',
+    q: [['Can I edit a DOCX file without Microsoft Word?', 'Yes. Open it here, edit it and save it again as DOCX. Nothing is installed or uploaded.'],
+      ['Does it open old .doc files?', 'Yes, as well as ODT and RTF. Save the result as DOCX for the best results in other apps.'],
+      ['Is it free?', 'Yes, with no sign-up and no watermark.']]
+  },
+  'gridcraft': {
+    t: 'Online Excel Editor – Edit XLSX Spreadsheets Free',
+    d: 'Open, edit and save Excel spreadsheets (XLSX, XLS, ODS, CSV) online with formulas, formatting and charts. Free, no sign-up, files stay on your device.',
+    i: 'GridCraft is a full spreadsheet app in your browser. Open an Excel or CSV file, edit cells and formulas, format tables, add sheets and charts, and save it again as XLSX.',
+    q: [['Can I open an Excel file without Excel?', 'Yes. Open XLSX, XLS, ODS or CSV files here and save them again as XLSX or CSV.'],
+      ['Do formulas work?', 'Yes. Formulas are worked out as you edit.'],
+      ['Is my spreadsheet uploaded?', 'No. It is opened and edited on your own device.']]
+  },
+  'deckcraft': {
+    t: 'Online PowerPoint Editor – Edit PPTX Presentations Free',
+    d: 'Open, edit, present and save PowerPoint presentations (PPTX, PPT) online. Free, no sign-up, and your slides never leave your device.',
+    i: 'DeckCraft is a full presentation app in your browser. Open a PowerPoint file, change text, pictures and shapes, rearrange slides, present full screen, and save it again as PPTX.',
+    q: [['Can I edit a PPTX without PowerPoint?', 'Yes. Open it here, edit the slides and save it again as PPTX.'],
+      ['Can I present from the browser?', 'Yes. Start the slide show and use full screen.'],
+      ['Is it free?', 'Yes, with no sign-up.']]
+  },
+  'compress-word': {
+    t: 'Compress Word File – Reduce DOCX Size Online, Free',
+    d: 'Reduce the size of Word documents (DOCX) for email and upload forms. Pictures inside are shrunk; text and layout stay the same. Free, no upload.',
+    i: 'Word files are usually big because of the photos and screenshots inside them. This tool makes those pictures smaller, removes the preview thumbnail and repacks the document, so you get the same DOCX in a fraction of the size.',
+    q: [['Will my text or formatting change?', 'No. Only the pictures inside are made smaller. Text, styles, tables and layout are untouched.'],
+      ['Which level should I choose?', 'Recommended suits email and forms. Use Light if you will print it, and Strong for the smallest file.'],
+      ['Can it compress old .doc files?', 'Save them as .docx first, in Word or in the WordCraft editor on this site.']]
+  },
+  'compress-excel': {
+    t: 'Compress Excel File – Reduce XLSX Size Online, Free',
+    d: 'Reduce the size of Excel spreadsheets (XLSX) for email and sharing. Pictures inside are shrunk and the file is repacked; formulas and data stay the same.',
+    i: 'Make an Excel file smaller without touching your data. Pictures and logos inside the workbook are shrunk and the file is repacked at the strongest compression, so formulas, sheets and formatting stay exactly as they were.',
+    q: [['Will my formulas or data change?', 'No. Only pictures inside the file are made smaller.'],
+      ['My spreadsheet has no pictures. Will it get smaller?', 'A little, from repacking. Most of the size in such files is the data itself.']]
+  },
+  'compress-powerpoint': {
+    t: 'Compress PowerPoint – Reduce PPTX Size Online, Free',
+    d: 'Reduce the size of PowerPoint presentations (PPTX) for email and sharing. Pictures inside are shrunk; slides, text and animations stay the same. Free, no upload.',
+    i: 'Presentations get big because of the photos on each slide. This tool shrinks those pictures to a sensible size for screens, removes the preview thumbnail and repacks the file, so your PPTX is easy to email or upload.',
+    q: [['Will my slides change?', 'Only the pictures get smaller. Text, layout, transitions and animations stay the same.'],
+      ['Are videos inside the presentation compressed?', 'No. Videos and sounds are kept as they are.']]
+  },
   'design-studio': {
     t: 'Free Graphic Design Maker – Posts, Thumbnails, Posters',
     d: 'Design Instagram posts, YouTube thumbnails, posters, banners and business cards with free templates, fonts, icons and stock photos. No watermark.',

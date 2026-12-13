@@ -3,6 +3,33 @@
 All notable changes to EditSupreme, newest first. Versions follow `package.json`
 (major.minor.patch: a new minor version adds tools or features, a patch fixes or tweaks).
 
+## [1.9.0] – 2026-12-13
+
+### Added
+- **Word, Excel and PowerPoint editors**, three more open-source ArtCraft apps (Apache-2.0) hosted unmodified like the others and opened inside the page:
+  - **WordCraft** (/online-word-editor/): open, edit and save DOCX, DOC, ODT and RTF documents.
+  - **GridCraft** (/online-excel-editor/): open, edit and save XLSX, XLS, ODS and CSV spreadsheets, with formulas.
+  - **DeckCraft** (/online-powerpoint-editor/): open, edit, present and save PPTX and PPT presentations.
+  - Added to `npm run fetch-crafts` (WordCraft 0.21.0, DeckCraft 0.20.0, GridCraft 0.20.0), the build's app list and `.gitignore`. WordCraft adds about 128 MB to the upload (one 121 MB file); DeckCraft and GridCraft about 39 MB each.
+- **Compress Word, Compress Excel and Compress PowerPoint** (/compress-word/, /compress-excel/, /compress-powerpoint/), on the device: the pictures inside are shrunk (Light 2,400 px, Recommended 1,600 px, Strong 1,100 px), the preview thumbnail is removed and the file is repacked at the strongest zip setting. Text, formulas, slides and layout are not touched, and the original is kept if it would not get smaller. Old .doc, .xls and .ppt files get a message to save them in the new format first (for example in the matching Craft app). Test files: a 1.29 MB Word report became 447 KB, a 1.26 MB Excel file 102 KB and a 3.21 MB presentation 543 KB, each with its text, formulas and pictures intact.
+- Six new pages with their own guide text, in the sitemap (104 addresses).
+- **Ad spaces, switched off until AdSense approves the site.** Settings live in `src/lib/ads.js`: add the publisher ID and one ad unit number per place, then build. While empty, no ad space shows and no Google script loads.
+  - Three places only: below the result on the download screen (after Download, Share and “Continue with…”), at the end of each tool's guide text, and near the bottom of the home page.
+  - Never while someone is working, never next to a Download button, no pop-ups or sticky ads, at most one per screen.
+  - Each ad is labelled “Advertisement”, keeps its space so nothing jumps, loads only when scrolled into view (never offline), and hides itself if Google has no ad or an ad blocker is on.
+  - `ads.txt` is made automatically at build time once the publisher ID is set.
+  - Preview: set localStorage `editsupreme.adpreview` to `1` to see grey boxes where ads will go.
+- **"More tools" menu** in the top bar, the phone menu, the home page tiles and the tool-list tabs, with three columns:
+  - Office documents: WordCraft, GridCraft, DeckCraft, PdfCraft (the ArtCraft PDF app), Compress Word, Compress Excel, Compress PowerPoint.
+  - Documents & everyday: Resume builder, Invoice generator, Exam Form Kit, ID card print, Image to text and QR code generator.
+  - Video & audio: MP4 to MP3, Audio to text, AI Voice-over, AI video ad maker.
+- **"Documents" tab in the home page tool list:** the Word, Excel and PowerPoint editors and compressors, Word, Excel and PowerPoint to and from PDF, PdfCraft, scan, image to editable, image to text, PDF forms, sign, edit, OCR, PDF to text, compare, resume, invoice and ID card print.
+- **Job tabs in the home page tool list:** “Exam forms”, “Resume” and “Billing” next to All tools, PDF tools, Image tools, Edit & Design, AI tools and More tools. Each shows its main tool first, then the other tools people need for that job (for example Exam forms: Exam Form Kit, exam photo, passport photo, compress, resize, convert to JPG, JPG to PDF…).
+### Changed
+- Every tool is in exactly one top menu (PDF 37, Image 15, Edit & Design 13, AI 5, More 17 = 87 tools). Tools that were hard to find, such as the QR code generator, invoice generator and video and audio tools, are now in More tools.
+- Audio to text, AI Voice-over and AI video ad maker show the "AI" badge.
+- Top bar: the "All tools" link is gone (the logo and each menu's "See all" do the same). "AI Assistant" hides below 1,270 px wide (the floating Ask AI button stays) and the bar switches to the ☰ menu below 1,180 px, so nothing overlaps the logo.
+
 ## [1.8.0] – 2026-12-13
 
 ### Added

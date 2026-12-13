@@ -10,7 +10,8 @@ import AdmZip from 'adm-zip';
 
 export const CRAFTS = {
   photocraft: '0.22.0', vectorcraft: '0.23.0', lightcraft: '0.20.0', filmcraft: '0.19.0',
-  effectcraft: '0.23.1', soundcraft: '0.19.0', pdfcraft: '0.20.0'
+  effectcraft: '0.23.1', soundcraft: '0.19.0', pdfcraft: '0.20.0',
+  wordcraft: '0.21.0', deckcraft: '0.20.0', gridcraft: '0.20.0'
 };
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const force = process.argv.includes('--force');

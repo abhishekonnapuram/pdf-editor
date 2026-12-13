@@ -6,6 +6,7 @@ import { resolve } from 'node:path';
 import { SLUGS, EXTRA_SLUGS } from '../src/seo/slugs.js';
 import { CONTENT, EXTRA, COMMON_Q, HOME } from '../src/seo/content.js';
 import { INFO_PAGES } from '../src/seo/pages.js';
+import { adsTxt } from '../src/lib/ads.js';
 
 const SITE = 'https://editsupreme.com';
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -154,6 +155,8 @@ ${p.html}
 ${urls.map((u) => `  <url><loc>${SITE}/${u}</loc><lastmod>${today}</lastmod></url>`).join('\n')}
 </urlset>
 ` });
+      // ads.txt (AdSense) only once a publisher ID is set in src/lib/ads.js.
+      if (adsTxt()) this.emitFile({ type: 'asset', fileName: 'ads.txt', source: adsTxt() });
       this.emitFile({ type: 'asset', fileName: 'robots.txt', source: `User-agent: *
 Allow: /
 Disallow: /api/
