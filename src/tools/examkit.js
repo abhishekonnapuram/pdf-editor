@@ -47,9 +47,13 @@ const PRESETS = [
     note: 'Paste the photo and signature rules from the notice below, or set the size on each card.' }
 ];
 
+const kbText = (n) => n >= 1024 ? +(n / 1024).toFixed(2) + ' MB' : n + ' KB';
 const ruleText = (kind, s) => kind === 'doc'
-  ? `${s.fmt === 'jpg' ? 'JPG' : 'PDF'}, up to ${s.max >= 1024 ? +(s.max / 1024).toFixed(2) + ' MB' : s.max + ' KB'}`
-  : `${s.w} × ${s.h} px · ${s.min ? s.min + '–' : 'up to '}${s.max} KB · JPG`;
+  ? [(s.fmt || 'pdf').toUpperCase(),
+    s.dims === 'exact' ? `${s.w} × ${s.h} px` : s.dims === 'fit' ? `up to ${s.w} × ${s.h} px` : '',
+    s.fmt === 'pdf' && s.page === 'a4' ? 'A4 pages' : '',
+    (s.fmt !== 'pdf' && s.min ? kbText(s.min) + '–' : 'up to ') + kbText(s.max)].filter(Boolean).join(' · ')
+  : `${s.w} × ${s.h} px · ${s.min ? s.min + '–' : 'up to '}${s.max} KB · ${(s.fmt || 'jpg').toUpperCase()}`;
 
 // ---------------- Reading rules pasted from a notice ----------------
 // "Photograph: 200 x 230 pixels, 20 KB to 50 KB, JPG. Signature 140x60 px, 10-20 kb…" → { photo: {…}, signature: {…} }
@@ -80,10 +84,43 @@ export function parseRules(text) {
       if (maxOnly) r.max = toKB(maxOnly[1], maxOnly[2]);
       if (minOnly) r.min = toKB(minOnly[1], minOnly[2]);
     }
-    if (cur === 'doc') { if (/\bjpe?g\b/.test(t) && !/\bpdf\b/.test(t)) r.fmt = 'jpg'; else if (/\bpdf\b/.test(t)) r.fmt = 'pdf'; }
+    const jpg = /\bjpe?g\b|\bjpg\b|\.jpe?g/.test(t), png = /\bpng\b/.test(t), pdf = /\bpdf\b/.test(t);
+    if (cur !== 'doc') { if (jpg) r.fmt = 'jpg'; else if (png) r.fmt = 'png'; else if (pdf) r.fmt = 'pdf'; }
+    if (cur === 'doc') {
+      if (jpg && !pdf) r.fmt = 'jpg'; else if (png && !pdf) r.fmt = 'png'; else if (pdf) r.fmt = 'pdf';
+      if (/\ba4\b/.test(t)) r.page = 'a4';
+      if (r.w && r.h) { r.dims = /max(?:imum)?|up\s*to|upto|not (?:more|exceed)|within/.test(t.slice(0, Math.max(0, t.search(/\d{2,4}\s*(?:px|pixels?)?\s*[x*]/)))) ? 'fit' : 'exact'; if (!pdf && !png) r.fmt = 'jpg'; }
+    }
   }
   for (const k of Object.keys(out)) if (!Object.keys(out[k]).length) delete out[k];
   return out;
+}
+
+// ---------------- What a file really is ----------------
+// Renaming photo.png to photo.jpg does not change the file inside, and forms can reject it, so the kit looks at the bytes.
+export async function sniff(file) {
+  const b = new Uint8Array(await file.slice(0, 16).arrayBuffer());
+  const asc = (i, n) => String.fromCharCode(...b.slice(i, i + n));
+  if (b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) return 'JPG';
+  if (b[0] === 0x89 && asc(1, 3) === 'PNG') return 'PNG';
+  if (asc(0, 4) === '%PDF') return 'PDF';
+  if (asc(0, 4) === 'RIFF' && asc(8, 4) === 'WEBP') return 'WEBP';
+  if (asc(0, 3) === 'GIF') return 'GIF';
+  if (asc(0, 2) === 'BM') return 'BMP';
+  if (asc(0, 4) === 'II*\0' || asc(0, 4) === 'MM\0*') return 'TIFF';
+  if (asc(4, 4) === 'ftyp') { const brand = asc(8, 4); return /avif|avis/.test(brand) ? 'AVIF' : /hei|hev|mif|msf/.test(brand) ? 'HEIC' : 'unknown'; }
+  if (/^\s*<(\?xml|svg)/i.test(asc(0, 16))) return 'SVG';
+  return 'unknown';
+}
+const sameFmt = (real, ext) => real === ({ jpeg: 'JPG', jpg: 'JPG', jfif: 'JPG', png: 'PNG', pdf: 'PDF', webp: 'WEBP', gif: 'GIF', bmp: 'BMP', tif: 'TIFF', tiff: 'TIFF', heic: 'HEIC', heif: 'HEIC', avif: 'AVIF', svg: 'SVG' })[ext];
+/** "Your file: PNG, 3000 × 4000 px, 2.3 MB" plus a warning when the name says another format. */
+async function fromNote(file, px, outFmt) {
+  const real = await sniff(file), ext = extOf(file.name);
+  const what = real === 'unknown' ? (ext ? ext.toUpperCase() : 'unknown format') : real;
+  let t = `Your file: ${what}${px ? `, ${px.width} × ${px.height} px` : ''}, ${fmtSize(file.size)}`;
+  t += what.toUpperCase() === outFmt.toUpperCase() ? ` → kept as ${outFmt.toUpperCase()}` : ` → changed to ${outFmt.toUpperCase()}`;
+  if (real !== 'unknown' && ext && !sameFmt(real, ext)) t += `\n⚠ Its name ends in .${ext} but it is really a ${real} file. Forms can reject that; the file made here is a real ${outFmt.toUpperCase()}.`;
+  return t;
 }
 
 // ---------------- Making each file ----------------
@@ -121,23 +158,60 @@ async function facePhoto(file, W, H, { white, onStatus }) {
   return c;
 }
 
-/** Encodes to the card's rules: JPG within min–max KB (padding the file when the form wants a bigger one). */
-async function toSpec(canvas, s) {
-  const r = await fitToSize(canvas, 'jpg', s.max * KB, { allowShrink: false });
-  let blob = r.blob;
-  if (s.min && blob.size < s.min * KB) {
-    const best = await encode(canvas, 'jpg', { quality: 1 });
-    if (best.size <= s.max * KB) blob = best;
-    if (blob.size < s.min * KB) blob = await padJpeg(blob, s.min * KB + 512);
-  }
-  return blob;
+const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+const crc32 = (u) => { let c = 0xffffffff; for (const x of u) c = CRC[(c ^ x) & 255] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; };
+/** Makes a PNG bigger (for forms with a smallest size) with an extra chunk that viewers ignore. */
+async function padPng(blob, target) {
+  const b = new Uint8Array(await blob.arrayBuffer());
+  const n = Math.max(16, target - b.length + 16);
+  const chunk = new Uint8Array(n + 12), dv = new DataView(chunk.buffer);
+  dv.setUint32(0, n); chunk.set([112, 97, 68, 100], 4); // "paDd": ancillary, private, safe to copy
+  chunk.fill(32, 8, 8 + n);
+  dv.setUint32(8 + n, crc32(chunk.subarray(4, 8 + n)));
+  return new Blob([b.subarray(0, b.length - 12), chunk, b.subarray(b.length - 12)], { type: 'image/png' });
 }
+/** One picture as a one-page PDF (page = picture at 150 dpi). */
+async function imagePdf(jpgBlob, w, h) {
+  const doc = await PDFDocument.create();
+  const img = await doc.embedJpg(new Uint8Array(await jpgBlob.arrayBuffer()));
+  const PW = w * 72 / 150, PH = h * 72 / 150;
+  doc.addPage([PW, PH]).drawImage(img, { x: 0, y: 0, width: PW, height: PH });
+  return new Blob([await doc.save()], { type: 'application/pdf' });
+}
+/** Encodes a picture as JPG, PNG or a one-page PDF within min–max KB (padding when the form wants a bigger file). */
+async function encodeTo(canvas, fmt, minKB, maxKB, { allowShrink = false } = {}) {
+  const max = maxKB * KB, min = (minKB || 0) * KB;
+  if (fmt === 'png') {
+    const r = await fitToSize(canvas, 'png', max, { allowShrink });
+    let blob = r.blob;
+    if (min && blob.size < min) blob = await padPng(blob, min + 256);
+    return { blob, width: r.width, height: r.height };
+  }
+  const room = fmt === 'pdf' ? 1.5 * KB : 0; // a PDF around the picture adds about 1 KB
+  const r = await fitToSize(canvas, 'jpg', max - room, { allowShrink });
+  let blob = r.blob, c = canvas;
+  if (r.width !== canvas.width) c = resizeCanvas(canvas, r.width, r.height);
+  if (min && blob.size < min - room) {
+    const best = await encode(c, 'jpg', { quality: 1 });
+    if (best.size <= max - room) blob = best;
+    if (blob.size < min - room) blob = await padJpeg(blob, min - room + 512);
+  }
+  if (fmt === 'pdf') blob = await imagePdf(blob, r.width, r.height);
+  return { blob, width: r.width, height: r.height };
+}
+const EXT = { jpg: '.jpg', png: '.png', pdf: '.pdf' };
 
 /** One page per picture, fitted on A4 (portrait or landscape like the picture). */
-async function picturePage(doc, canvas) {
-  const k = Math.min(1, 2000 / Math.max(canvas.width, canvas.height));
+async function picturePage(doc, canvas, spec = {}) {
+  const sized = spec.dims && spec.dims !== 'keep';
+  const k = sized ? 1 : Math.min(1, 2000 / Math.max(canvas.width, canvas.height));
   const c = k < 1 ? resizeCanvas(canvas, canvas.width * k, canvas.height * k) : canvas;
   const jpg = await doc.embedJpg(new Uint8Array(await (await encode(c, 'jpg', { quality: 0.85 })).arrayBuffer()));
+  if (sized && spec.page !== 'a4') {
+    const PW = c.width * 72 / 150, PH = c.height * 72 / 150;
+    doc.addPage([PW, PH]).drawImage(jpg, { x: 0, y: 0, width: PW, height: PH });
+    return;
+  }
   const land = c.width > c.height, PW = land ? 842 : 595, PH = land ? 595 : 842, m = 24;
   const s = Math.min((PW - 2 * m) / c.width, (PH - 2 * m) / c.height);
   const p = doc.addPage([PW, PH]);
@@ -201,11 +275,18 @@ function mount(el) {
     const isImg = kind !== 'doc' && kind !== 'combo';
     // Settings: size and options, made again as soon as something changes.
     const schema = kind === 'doc' ? [
-      { key: 'fmt', label: 'Save as', type: 'seg', default: 'pdf', options: [['pdf', 'PDF'], ['jpg', 'JPG']] },
+      { key: 'fmt', label: 'Save as', type: 'seg', default: 'pdf', options: [['pdf', 'PDF'], ['jpg', 'JPG'], ['png', 'PNG']], hint: 'Any file works: photos, screenshots, PNG, HEIC from an iPhone, WEBP, scans or PDFs.' },
+      { key: 'min', label: 'Smallest file size', type: 'number', default: 0, min: 0, showIf: (v) => v.fmt !== 'pdf', hint: 'Leave 0 if the form gives no smallest size.' },
       { key: 'max', label: 'Largest file size', type: 'number', default: 500, min: 1 },
       { key: 'unit', label: 'Unit', type: 'seg', default: 'kb', options: [['kb', 'KB'], ['mb', 'MB']] },
+      { key: 'dims', label: 'Picture size (pixels)', type: 'seg', default: 'keep', options: [['keep', 'Keep'], ['exact', 'Exact'], ['fit', 'No bigger than']],
+        hint: 'Exact: every page or picture becomes exactly this size (white edges, nothing cut off). No bigger than: made smaller only if needed.' },
+      { key: 'dw', label: 'Width (pixels)', type: 'number', default: 1000, min: 20, showIf: (v) => v.dims !== 'keep' },
+      { key: 'dh', label: 'Height (pixels)', type: 'number', default: 1400, min: 20, showIf: (v) => v.dims !== 'keep' },
+      { key: 'page', label: 'PDF page size', type: 'seg', default: 'keep', options: [['keep', 'Keep'], ['a4', 'A4']], showIf: (v) => v.fmt === 'pdf' },
       { key: 'combine', label: 'Put all files into one PDF', type: 'checkbox', default: false, showIf: (v) => v.fmt === 'pdf' }
     ] : [
+      { key: 'fmt', label: 'Save as', type: 'seg', default: 'jpg', options: [['jpg', 'JPG'], ['png', 'PNG'], ['pdf', 'PDF']], hint: 'Most forms want JPG (also written JPEG). Pick what your notice says.' },
       { key: 'w', label: 'Width (pixels)', type: 'number', default: card.spec.w, min: 20 },
       { key: 'h', label: 'Height (pixels)', type: 'number', default: card.spec.h, min: 20 },
       { key: 'min', label: 'Smallest file size (KB)', type: 'number', default: card.spec.min, min: 0 },
@@ -235,15 +316,23 @@ function mount(el) {
     function readForm() {
       const v = form.values();
       card.opts = v;
-      if (kind === 'doc') card.spec = { fmt: v.fmt, max: Math.max(1, Math.round(+v.max * (v.unit === 'mb' ? 1024 : 1))), combine: v.combine };
-      else card.spec = { ...card.spec, w: Math.round(+v.w) || card.spec.w, h: Math.round(+v.h) || card.spec.h, min: Math.max(0, +v.min || 0), max: Math.max(1, +v.max || card.spec.max) };
+      if (kind === 'doc') {
+        const u = v.unit === 'mb' ? 1024 : 1;
+        card.spec = { fmt: v.fmt, max: Math.max(1, Math.round(+v.max * u)), min: Math.max(0, Math.round((+v.min || 0) * u)), combine: v.combine,
+          dims: v.dims, w: Math.max(20, Math.round(+v.dw) || 1000), h: Math.max(20, Math.round(+v.dh) || 1400), page: v.page };
+      }
+      else card.spec = { ...card.spec, fmt: v.fmt || 'jpg', w: Math.round(+v.w) || card.spec.w, h: Math.round(+v.h) || card.spec.h, min: Math.max(0, +v.min || 0), max: Math.max(1, +v.max || card.spec.max) };
       rules.textContent = ruleText(kind, card.spec);
     }
     card.setSpec = (spec) => {
       const v = form.values();
       const init = kind === 'doc'
-        ? { ...v, fmt: spec.fmt || v.fmt, max: spec.max >= 1024 && spec.max % 1024 === 0 ? spec.max / 1024 : spec.max, unit: spec.max >= 1024 && spec.max % 1024 === 0 ? 'mb' : 'kb' }
-        : { ...v, w: spec.w ?? v.w, h: spec.h ?? v.h, min: spec.min ?? v.min, max: spec.max ?? v.max };
+        ? (() => {
+          const mb = spec.max >= 1024 && spec.max % 1024 === 0 && !(spec.min % 1024);
+          return { ...v, fmt: spec.fmt || v.fmt, max: mb ? spec.max / 1024 : spec.max, min: spec.min ? (mb ? spec.min / 1024 : spec.min) : (spec.min ?? v.min), unit: mb ? 'mb' : 'kb',
+            dims: spec.dims || v.dims, dw: spec.w ?? v.dw, dh: spec.h ?? v.dh, page: spec.page || v.page };
+        })()
+        : { ...v, fmt: spec.fmt ?? v.fmt, w: spec.w ?? v.w, h: spec.h ?? v.h, min: spec.min ?? v.min, max: spec.max ?? v.max };
       form = optionsForm(schema, init);
       settings.replaceChildren(settings.firstChild, form.el);
       readForm();
@@ -349,6 +438,7 @@ function mount(el) {
       const file = card.files[0];
       say('Reading the picture…');
       let src = (await readPicture(file)).frames[0].canvas;
+      card.fromNote = await fromNote(file, src, s.fmt || 'jpg');
       const k = Math.min(1, 2400 / Math.max(src.width, src.height));
       if (k < 1) src = resizeCanvas(src, src.width * k, src.height * k);
       let faceNote = '';
@@ -369,23 +459,37 @@ function mount(el) {
     }
     if (kind === 'combo') card.canvas = c;
     say('Fitting the file size…');
-    const blob = await toSpec(c, s);
+    const fmt = s.fmt || 'jpg';
+    const { blob } = await encodeTo(c, fmt, s.min, s.max);
     const ok = blob.size <= s.max * KB && blob.size >= (s.min || 0) * KB;
-    return [{ name: KINDS[kind].file + '.jpg', blob, ok,
-      info: `${ok ? 'Ready' : 'Could not reach the size'}: ${s.w} × ${s.h} px · ${fmtSize(blob.size)} · JPG${card.faceNote || ''}` }];
+    return [{ name: KINDS[kind].file + EXT[fmt], blob, ok,
+      info: `${ok ? 'Ready' : 'Could not reach the size'}: ${s.w} × ${s.h} px · ${fmtSize(blob.size)} · ${fmt.toUpperCase()}${card.faceNote || ''}${kind !== 'combo' && card.fromNote ? '\n' + card.fromNote : ''}` }];
+  }
+
+  // A page or picture at the card's pixel size: exact (white edges) or made smaller to fit.
+  function sizeDoc(c, s) {
+    if (s.dims === 'exact') return c.width === s.w && c.height === s.h ? c : frame(c, s.w, s.h, 'pad', 0.5);
+    if (s.dims === 'fit') { const k = Math.min(1, s.w / c.width, s.h / c.height); return k < 1 ? resizeCanvas(c, c.width * k, c.height * k) : c; }
+    return c;
   }
 
   async function makeDocs(card, say) {
     const s = card.spec, max = s.max * KB, outs = [];
+    if (s.fmt !== 'pdf' && s.min && s.min >= s.max) throw new Error('The smallest file size must be less than the largest.');
     const { compressToSize } = await import('./simple.js');
-    if (s.fmt === 'jpg') {
+    if (s.fmt !== 'pdf') {
       for (const f of card.files) {
         say('Preparing ' + f.name + '…');
-        const pages = isPdf(f) ? await pdfPages(f) : [(await readPicture(f)).frames[0].canvas];
+        const real = await sniff(f), pdfIn = real === 'PDF' || (real === 'unknown' && isPdf(f));
+        const pages = pdfIn ? await pdfPages(f) : [(await readPicture(f)).frames[0].canvas];
+        const was = real === 'unknown' ? extOf(f.name).toUpperCase() || '?' : real;
         for (let i = 0; i < pages.length; i++) {
-          const r = await fitToSize(pages[i], 'jpg', max, { allowShrink: true });
-          const name = stem(f.name) + (pages.length > 1 ? `-page-${i + 1}` : '') + '.jpg';
-          outs.push({ name, blob: r.blob, ok: r.fits, info: `${name}: ${r.width} × ${r.height} px · ${fmtSize(r.blob.size)} · JPG${r.fits ? '' : ' (could not get under the limit)'}` });
+          const c = sizeDoc(pages[i], s);
+          // An exact size must stay exact, so only the quality goes down.
+          const r = await encodeTo(c, s.fmt, s.min, s.max, { allowShrink: s.dims !== 'exact' });
+          const blob = r.blob, ok = blob.size <= max && blob.size >= (s.min || 0) * KB;
+          const name = stem(f.name) + (pages.length > 1 ? `-page-${i + 1}` : '') + EXT[s.fmt];
+          outs.push({ name, blob, ok, info: `${name}: ${r.width} × ${r.height} px · ${fmtSize(blob.size)} · ${s.fmt.toUpperCase()}${was !== s.fmt.toUpperCase() ? ` (was ${was}${pages.length > 1 ? ' page ' + (i + 1) : ''})` : ''}${ok ? '' : blob.size > max ? ' (could not get under the limit)' : ''}` });
         }
       }
       return outs;
@@ -396,17 +500,28 @@ function mount(el) {
       say('Preparing ' + (group.length > 1 ? `${group.length} files` : group[0].name) + '…');
       const doc = await PDFDocument.create();
       for (const f of group) {
-        if (isPdf(f)) {
+        if (isPdf(f) && s.dims !== 'keep') {
+          // Pixel sizes only mean something for pictures: each page becomes a picture of that size.
+          for (const c of await pdfPages(f)) await picturePage(doc, sizeDoc(c, s), s);
+        } else if (isPdf(f)) {
           const src = await PDFDocument.load(await readBytes(f), { ignoreEncryption: true });
-          (await doc.copyPages(src, src.getPageIndices())).forEach((p) => doc.addPage(p));
-        } else await picturePage(doc, (await readPicture(f)).frames[0].canvas);
+          if (s.page === 'a4') {
+            // Each page scaled onto an A4 page (still sharp: the page is placed, not turned into a picture).
+            for (const ep of await doc.embedPages(src.getPages())) {
+              const land = ep.width > ep.height, PW = land ? 842 : 595, PH = land ? 595 : 842;
+              const k = Math.min(PW / ep.width, PH / ep.height);
+              doc.addPage([PW, PH]).drawPage(ep, { x: (PW - ep.width * k) / 2, y: (PH - ep.height * k) / 2, width: ep.width * k, height: ep.height * k });
+            }
+          } else (await doc.copyPages(src, src.getPageIndices())).forEach((p) => doc.addPage(p));
+        } else await picturePage(doc, sizeDoc((await readPicture(f)).frames[0].canvas, s), s);
       }
       const bytes = await doc.save({ useObjectStreams: true });
       say('Fitting under ' + fmtSize(max) + '…');
       const r = await compressToSize(bytes, max, { allowRaster: true, meta: false }, { progress: (_, m) => m && say(m) });
       const name = (group.length > 1 ? 'documents' : stem(group[0].name)) + '.pdf';
+      const kinds = [...new Set(await Promise.all(group.map(async (g) => { const r = await sniff(g); return r === 'unknown' ? extOf(g.name).toUpperCase() || '?' : r; })))];
       const ok = r.bytes.length <= max;
-      outs.push({ name, blob: new Blob([r.bytes], { type: 'application/pdf' }), ok, info: `${name}: ${fmtSize(r.bytes.length)} · PDF${ok ? '' : ' (could not get under the limit)'}` });
+      outs.push({ name, blob: new Blob([r.bytes], { type: 'application/pdf' }), ok, info: `${name}: ${fmtSize(r.bytes.length)} · PDF${kinds.some((k) => k !== 'PDF') ? ` (made from ${kinds.join(' + ')})` : ''}${ok ? '' : ' (could not get under the limit)'}` });
     }
     return outs;
   }
@@ -415,14 +530,26 @@ function mount(el) {
   async function showCheck(card, f, fix) {
     const s = card.spec, rows = [];
     const row = (ok, text) => rows.push(h('li', { class: ok ? 'good' : 'bad' }, (ok ? '✅ ' : '❌ ') + text));
+    const need = (s.fmt || 'jpg').toUpperCase();
+    const fmtRows = (real) => {
+      const ext = extOf(f.name);
+      row(real === need, `Format: ${real === 'unknown' ? 'could not tell' : real} (needs ${need}${need === 'JPG' ? ', also called JPEG' : ''})`);
+      if (real !== 'unknown' && ext && !sameFmt(real, ext)) row(false, `Name: ends in .${ext}, but the file is really ${real}. Renaming does not change a file's format.`);
+    };
     try {
       if (card.kind === 'doc') {
-        const isP = isPdf(f);
-        row(s.fmt === 'pdf' ? isP : /^(jpe?g|jfif)$/.test(extOf(f.name)), `Format: ${isP ? 'PDF' : extOf(f.name).toUpperCase() || 'unknown'} (needs ${s.fmt.toUpperCase()})`);
-        row(f.size <= s.max * KB, `File size: ${fmtSize(f.size)} (needs up to ${fmtSize(s.max * KB)})`);
+        const real = await sniff(f), isP = real === 'PDF';
+        fmtRows(real);
+        const lo = s.fmt !== 'pdf' ? (s.min || 0) * KB : 0;
+        row(f.size <= s.max * KB && f.size >= lo, `File size: ${fmtSize(f.size)} (needs ${lo ? fmtSize(lo) + '–' + fmtSize(s.max * KB) : 'up to ' + fmtSize(s.max * KB)})`);
+        if (!isP && s.dims !== 'keep') {
+          const c = (await readPicture(f)).frames[0].canvas;
+          row(s.dims === 'exact' ? c.width === s.w && c.height === s.h : c.width <= s.w && c.height <= s.h,
+            `Size: ${c.width} × ${c.height} px (needs ${s.dims === 'exact' ? '' : 'up to '}${s.w} × ${s.h})`);
+        }
       } else {
+        fmtRows(await sniff(f));
         const c = (await readPicture(f)).frames[0].canvas;
-        row(/^(jpe?g|jfif)$/.test(extOf(f.name)), `Format: ${extOf(f.name).toUpperCase() || 'unknown'} (needs JPG)`);
         row(c.width === s.w && c.height === s.h, `Size: ${c.width} × ${c.height} px (needs ${s.w} × ${s.h})`);
         row(f.size <= s.max * KB && f.size >= (s.min || 0) * KB, `File size: ${fmtSize(f.size)} (needs ${s.min ? s.min + '–' : 'up to '}${s.max} KB)`);
       }
@@ -473,7 +600,10 @@ function mount(el) {
       h('details', { class: 'ek-paste' }, h('summary', {}, 'Paste the rules from the notice instead'),
         rulesBox, h('div', { class: 'ai-row' }, h('button', { class: 'btn small primary', type: 'button', onclick: applyRules }, 'Use these rules')), rulesOut)),
     h('section', { class: 'ek-step' }, h('h2', {}, h('span', { class: 'ek-num' }, '2'), 'Add your files'),
-      h('p', { class: 'hint' }, 'Each file is fixed as soon as you add it: cropped, resized, turned into JPG or PDF and fitted into the file size. Nothing is uploaded.'),
+      h('p', { class: 'hint' }, 'Each file is fixed as soon as you add it: cropped, resized, turned into JPG, PNG or PDF and fitted into the file size. Nothing is uploaded.'),
+      h('div', { class: 'notice info ek-fmt' }, h('b', {}, 'Not sure about the file format? '),
+        'Add any picture or document: phone photos, screenshots, PNG, HEIC from an iPhone, WEBP, scans or PDFs. The kit changes it to the format the form asks for (JPG is the same as JPEG) and tells you what your file was. ',
+        'Renaming a file, like photo.png to photo.jpg, does not change its format, and forms can reject it. Use “Check my file” to see what a file really is.'),
       grid, addMenu),
     h('section', { class: 'ek-step' }, h('h2', {}, h('span', { class: 'ek-num' }, '3'), 'Download'),
       h('div', { class: 'ai-row' }, zipBtn, summary),

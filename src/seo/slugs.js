@@ -97,5 +97,8 @@ export const EXTRA_SLUGS = {
   'resume-checker': 'resume-builder',
   'white-background-photo': 'remove-background',
   'subtitle-generator': 'audio-to-text',
-  'photo-with-signature-below': 'exam-form-kit'
+  'photo-with-signature-below': 'exam-form-kit',
+  'quotation-maker': 'invoice-generator',
+  'receipt-maker': 'invoice-generator',
+  'proforma-invoice-generator': 'invoice-generator'
 };

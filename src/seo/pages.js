@@ -8,24 +8,56 @@ const mail = `<a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a>`;
 export const INFO_PAGES = [
   {
     slug: 'about',
-    t: 'About EditSupreme – Free, Private PDF and Image Tools',
-    d: 'EditSupreme is a free set of PDF, image, design and AI tools that run in your browser, so your files never leave your device.',
+    t: 'About EditSupreme – Free, Private PDF, Image, Resume & AI Tools',
+    d: 'EditSupreme gives everyone free, private tools for PDFs, photos, resumes, exam forms and AI, right in the browser. Our motto: your files, your device, free for everyone.',
     h: 'About EditSupreme',
     html: `
-<p class="seolead">EditSupreme is a free set of PDF, image, design and AI tools that work right in your web browser. Edit, merge, compress, convert, sign and protect PDFs; resize and convert photos; remove backgrounds, make passport photos and design social media posts, all in one place.</p>
-<h3>Why we made it</h3>
-<p>Most online PDF and image tools upload your files to their servers. Your documents are often private: ID cards, bank statements, contracts, resumes, photos. EditSupreme works differently: the tools run on your own phone or computer, so your files are processed on your device and are never uploaded to us.</p>
-<h3>What makes it different</h3>
-<ul>
-  <li><b>Private by design:</b> files stay on your device, even the AI features, which run on your device too.</li>
-  <li><b>Free:</b> no sign-up, no watermarks and no daily limits.</li>
-  <li><b>Works anywhere:</b> on phones, tablets and computers, in any modern browser. Install it as an app and most tools keep working offline.</li>
-  <li><b>Everything in one place:</b> PDF tools, image tools, a design studio, creative apps for photo, video and audio, and an AI assistant you can talk to.</li>
+<p class="aboutmotto">“Your files, your device, free for everyone.”</p>
+<p class="seolead">EditSupreme is a free toolbox for the everyday jobs that should be simple but often are not: fixing a PDF, shrinking a photo to 50 KB for a form, signing a document, building a resume or turning an idea into a design. Everything runs in your own browser, so your files stay with you.</p>
+
+<h3>Our motto</h3>
+<p>Good tools should not cost money, ask you to sign up, stamp a watermark on your work or quietly upload your private documents. We built EditSupreme on three simple promises:</p>
+<ul class="aboutpromises">
+  <li><b>Private:</b> your files are opened and changed on your phone or computer, not on our servers. That includes the AI tools, which also run on your device.</li>
+  <li><b>Free:</b> no sign-up, no watermarks, no daily limits and no “pay to download”.</li>
+  <li><b>Simple:</b> open a tool, add your file, download the result. It works on phones, tablets and computers, and much of it even works offline.</li>
 </ul>
+
+<h3>Why we made it</h3>
+<p>Think of the student filling an exam form late at night, stuck because the photo must be exactly 20–50 KB and the signature 140 × 60 pixels. Or the job seeker whose resume needs one more change before the deadline. Or the shop owner who needs an invoice, a poster and a compressed PDF before lunch. Most online tools upload their ID cards, mark sheets and bank statements to unknown servers, cover the result in watermarks or lock the download behind a subscription. We wanted one place that just helps, for free, without taking your data.</p>
+
+<h3>What you can do here</h3>
+<ul>
+  <li><b>PDF tools:</b> edit, merge, split, compress, convert to and from Word, Excel, PowerPoint and JPG, sign, protect, unlock, OCR and more.</li>
+  <li><b>Image tools:</b> compress to a size in KB, resize, crop, convert, remove backgrounds, upscale and blur faces.</li>
+  <li><b>Exam Form Kit:</b> photo, signature, thumb impression, photo with signature below and documents in the exact size and format your SSC, UPSC, NEET, bank or job form asks for.</li>
+  <li><b>Resume builder:</b> write, check and tailor your resume to a job description.</li>
+  <li><b>Create and design:</b> a design studio, photo, video and audio apps, collages, QR codes and invoices.</li>
+  <li><b>AI tools:</b> an AI assistant, writer, voice-over, audio to text, translation and chat with your PDF, all running on your device.</li>
+</ul>
+<p><a href="/">See all the tools →</a></p>
+
+<h3>Who it is for</h3>
+<p>Students, job seekers, teachers, small businesses, creators, offices, and anyone who has ever searched for “compress PDF free” at the last minute. If it helps you finish your work faster and keeps your files private, it is doing its job.</p>
+
 <h3>How it is paid for</h3>
-<p>EditSupreme is free to use. To cover hosting and development we may show advertising on the site; ads never get access to your files. See our <a href="/privacy/">Privacy Policy</a> for details.</p>
+<p>Keeping EditSupreme running costs real money: hosting, the domain, and the many hours spent building and improving the tools. To cover this we may show advertising on the site (ads never get access to your files; see our <a href="/privacy/">Privacy Policy</a>), and we are grateful for support from people who find it useful.</p>
+
+<section class="supportbox" id="support" aria-labelledby="support-title">
+  <div class="supporttext">
+    <h3 id="support-title">☕ Buy us a coffee</h3>
+    <p>If EditSupreme saved you time, money or a last-minute panic, you can help keep it free for everyone. Any amount helps, even ₹50 pays for a cup of coffee and a little more server time.</p>
+    <p class="supportsteps"><b>How:</b> open any UPI app (PhonePe, Google Pay, Paytm, BHIM or your bank's app), scan the code and enter any amount you like. On your phone? Take a screenshot and use “scan from gallery” in your UPI app.</p>
+    <p class="seomuted">Support is completely optional and voluntary. Every tool stays free whether you pay or not; you do not get extra features, and payments are not refundable or tax deductible. Thank you! 🙏</p>
+  </div>
+  <figure class="supportqr">
+    <img src="/support-upi-qr.png" width="296" height="296" alt="UPI QR code to support EditSupreme" loading="lazy">
+    <figcaption>Scan with any UPI app</figcaption>
+  </figure>
+</section>
+
 <h3>Get in touch</h3>
-<p>Ideas, problems or questions? We would love to hear from you: ${mail}, or see the <a href="/contact/">Contact page</a>.</p>`
+<p>Ideas for new tools, problems, or questions? We would love to hear from you: ${mail}, or see the <a href="/contact/">Contact page</a>.</p>`
   },
   {
     slug: 'contact',

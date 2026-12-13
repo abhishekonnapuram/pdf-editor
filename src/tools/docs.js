@@ -208,7 +208,7 @@ function fmtDate(d) {
 function mountInvoice(el, ctx) {
   const saved = store.get('invoice', {});
   const inv = {
-    type: saved.type || 'Tax Invoice', currency: saved.currency || 'INR', tax: saved.tax || 'cgst', accent: saved.accent || '#1f4fd1',
+    type: ({ 'quotation-maker': 'Quotation', 'receipt-maker': 'Receipt', 'proforma-invoice-generator': 'Proforma Invoice' })[location.pathname.split('/')[1]] || saved.type || 'Tax Invoice', currency: saved.currency || 'INR', tax: saved.tax || 'cgst', accent: saved.accent || '#1f4fd1',
     seller: { name: '', address: '', gstin: '', state: '', phone: '', email: '', ...saved.seller },
     bank: { holder: '', name: '', acc: '', ifsc: '', upi: '', ...saved.bank },
     logo: saved.logo || null, sign: saved.sign || null, notes: saved.notes ?? 'Thank you for your business!',

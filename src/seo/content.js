@@ -717,6 +717,35 @@ export const EXTRA = [
       ['Can I do many photos at once?', 'Yes. Add several pictures and each one gets a white background.']]
   },
   {
+    slug: 'quotation-maker', tool: 'invoice-generator',
+    t: 'Free Quotation Maker – Make a Quotation PDF Online (GST)',
+    d: 'Make a professional quotation or estimate as PDF with your logo, GST, item rates, validity date and terms. Free, no sign-up, nothing uploaded.',
+    h: 'Make a quotation online',
+    i: 'Send customers a clear, professional quotation in minutes. Add your business details once (they are remembered in your browser), then the customer, the items with quantity, rate and GST, a “valid until” date and your terms. The quotation is laid out as a clean PDF with your logo and signature, ready to print, email or share on WhatsApp. When the customer says yes, switch the document type to Tax Invoice and the same details become the bill.',
+    s: ['Add your business and the customer’s details.', 'Add items with quantity, rate and GST, a “valid until” date and your terms.', 'Download the quotation as PDF.'],
+    q: [['Can I turn the quotation into an invoice later?', 'Yes. Change the document type to Tax Invoice or Invoice; the items and details stay.'],
+      ['Is it free?', 'Yes, with no sign-up and no watermark. Your details stay in your browser.']]
+  },
+  {
+    slug: 'receipt-maker', tool: 'invoice-generator',
+    t: 'Free Receipt Maker – Payment & Rent Receipt PDF Online',
+    d: 'Make a payment receipt, cash receipt or rent receipt as PDF with your logo, signature and amount in words. Free, no sign-up, nothing uploaded.',
+    h: 'Make a payment receipt online',
+    i: 'Give a proper receipt for any payment: cash, UPI, bank transfer or rent. Add who paid, what it was for and the amount; the receipt shows the amount in words, the date, your logo and signature, and can be printed or shared as a PDF. Your details are remembered in your own browser, so the next receipt takes seconds.',
+    s: ['Add your details and the payer’s name.', 'Add what the payment was for and the amount.', 'Download the receipt as PDF, print it or share it.'],
+    q: [['Can I make a rent receipt?', 'Yes. Put the month and property in the item description, and the rent as the amount.'],
+      ['Is the amount written in words?', 'Yes, in Indian style (lakh, crore) for rupees.']]
+  },
+  {
+    slug: 'proforma-invoice-generator', tool: 'invoice-generator',
+    t: 'Free Proforma Invoice Generator – PDF with GST',
+    d: 'Make a proforma invoice as PDF with GST, HSN codes, your logo and bank or UPI details for advance payment. Free, no sign-up, nothing uploaded.',
+    h: 'Make a proforma invoice online',
+    i: 'A proforma invoice tells the buyer what they will be billed before the goods or services are delivered, often to ask for an advance payment. Add the items with HSN/SAC codes and GST rates, your bank details and a UPI scan-to-pay QR code, and download a clean PDF. When the sale is final, change the type to Tax Invoice.',
+    s: ['Add your business, the buyer and the items with GST rates.', 'Add bank details or a UPI ID for the advance payment.', 'Download the proforma invoice as PDF.'],
+    q: [['Is a proforma invoice a tax invoice?', 'No. It is an offer or request for advance payment; issue a tax invoice when the sale happens.']]
+  },
+  {
     slug: 'photo-with-signature-below', tool: 'exam-form-kit',
     t: 'Photo with Signature Below – Join Photo and Signature, Free',
     d: 'Join your passport photo and signature into one picture with the signature below, in the exact pixels and KB your form asks for. Free, no upload.',
@@ -760,7 +789,9 @@ export const HOME = {
     { h: 'Passport, ID and exam photos', p: 'Make passport and visa photos for India, the USA, the UK, Schengen, Canada and more: the AI finds your face, sets the right size and replaces the background. Resize your photo and signature to the exact size and file size that exam and job forms (SSC, UPSC, NEET, IBPS…) ask for, and print ID cards on A4.',
       links: ['passport-photo', 'exam-photo', 'id-card-print'] },
     { h: 'Resume builder', p: 'Write a new resume or import your old one from PDF, Word or a photo. Pick from 12 templates, drag sections into any order, and get a check for missing details and weak wording. Paste a job description to see the keywords you are missing, and let AI rewrite your resume for that job using only facts that are already in it. Download as PDF or Word.',
-      links: [['resume-builder', 'Free resume builder'], 'invoice-generator'] },
+      links: [['resume-builder', 'Free resume builder']] },
+    { h: 'Billing and invoices', p: 'Make GST tax invoices, quotations, proforma invoices, bills of supply and receipts as PDF in minutes. CGST + SGST or IGST is worked out for each item, the amount is written in words, and your logo, signature and a UPI scan-to-pay QR code are added. Your business details are remembered in your own browser.',
+      links: [['invoice-generator', 'GST invoice generator'], ['quotation-maker', 'Quotation maker'], ['receipt-maker', 'Receipt maker'], ['proforma-invoice-generator', 'Proforma invoice']] },
     { h: 'AI tools', p: 'Ask the AI Assistant to do a job for you in plain words, chat with a PDF and get answers with page numbers, summarize long documents, and translate PDFs into 30+ languages including Hindi, Telugu and Tamil while keeping the layout. Turn speech in audio and video into text or subtitles, make natural voice-overs, write ads and captions, crop one photo for every social size, and make short video ads. The AI runs on your device too.',
       links: ['assistant', 'chat-pdf', 'summarize', 'translate', 'audio-to-text', 'ai-voiceover', 'ai-writer', 'smart-crop', 'ai-video-ad'] },
     { h: 'Design and creative apps', p: 'Design posters, social posts and thumbnails in Design Studio, split any picture into editable layers, find a font from a picture, pair fonts, turn a screenshot into a template and make QR codes. Creative apps cover photo editing, vector drawing, video, effects and sound.',

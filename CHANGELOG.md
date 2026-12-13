@@ -3,6 +3,31 @@
 All notable changes to EditSupreme, newest first. Versions follow `package.json`
 (major.minor.patch: a new minor version adds tools or features, a patch fixes or tweaks).
 
+## [1.7.0] – 2026-12-13
+
+### Added
+- **New About page** with our motto, “Your files, your device, free for everyone.”: three promises (private, free, simple), why the site exists, everything it can do (including the Exam Form Kit and Resume builder) and who it is for.
+- **“Buy us a coffee” support section** at the end of the About page: a UPI QR code (cropped to the code only, no name) for voluntary support from any UPI app, with clear wording that every tool stays free.
+- **Billing tools are easier to find:**
+  - New “Billing & invoices” tile in “What do you want to work on?” on the home page, and a “Billing & invoices” entry in the phone menu.
+  - New “Billing and invoices” part in the home page text.
+  - Searching “bill”, “gst”, “quotation”, “estimate”, “receipt” or “billing” finds the invoice generator first.
+  - Three new pages that open the invoice generator with the document type already chosen: `/quotation-maker/`, `/receipt-maker/` and `/proforma-invoice-generator/`.
+- **“Support us ☕” link in the footer** that goes straight to that section (`/about/#support`); info pages now scroll to a section named in the link.
+- **Exam Form Kit: any file format in, the right format out.**
+  - Every card has "Save as": JPG, PNG or PDF for the photo, signature and other pictures, and PDF, JPG or PNG for documents.
+  - Any input works: phone photos, screenshots, PNG, HEIC from an iPhone, WEBP, AVIF, scans and PDFs.
+  - Each file shows what it was and what it became, e.g. "Your file: PNG, 900 × 1200 px, 33.6 KB → changed to JPG" or "marksheet.jpg (was PNG)".
+  - The kit reads the real format from the file's contents, not its name, and warns when a file was only renamed (a PNG called photo.jpg), which forms can reject.
+  - "Check my file" shows the real format, "JPG, also called JPEG", and a separate ❌ when the name and the real format differ.
+  - A short note in step 2 explains formats for students who are not sure.
+  - PNG files can be padded up to a smallest file size, like JPG.
+- **Documents: pixel size and smallest file size.**
+  - Picture size: Keep, Exact W × H (white edges, nothing cut off) or No bigger than W × H.
+  - Smallest file size for JPG and PNG documents; PDF page size Keep or A4 (PDF pages stay sharp on A4).
+  - Pasted rules read document pixel sizes ("600 x 800 pixels" → exact, "maximum 1000 x 1400" → no bigger than), "A4" and the format for every kind of file.
+  - "Check my file" also checks a document's pixel size.
+
 ## [1.6.0] – 2026-12-13
 
 ### Added

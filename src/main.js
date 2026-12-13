@@ -160,6 +160,7 @@ function openMenu() {
       h('a', { href: toolUrl('assistant'), class: 'navhot', onclick: close }, 'AI Assistant'),
       h('a', { href: toolUrl('resume-builder'), class: 'navresume', onclick: close }, h('span', { class: 'mi', html: icon('resume') }), 'Resume builder'),
       h('a', { href: toolUrl('exam-form-kit'), class: 'navexam', onclick: close }, h('span', { class: 'mi', html: icon('grad') }), 'Exam forms'),
+      h('a', { href: toolUrl('invoice-generator'), class: 'navbill', onclick: close }, h('span', { class: 'mi', html: icon('invoice') }), 'Billing & invoices'),
       GROUPS.map((g) => h('details', { class: 'drawgroup' }, h('summary', {}, h('span', { class: 'mi', style: { '--tc': g.color }, html: icon(g.icon) }), g.name, h('span', { class: 'cnt' }, groupTools(g).length)), menuList(g, close))),
       h('a', { href: '/', onclick: close }, 'All tools')));
   document.addEventListener('keydown', esc);
@@ -325,7 +326,9 @@ function home() {
     h('a', { class: 'findtile', href: toolUrl('resume-builder'), style: { '--tc': 'var(--c-design)' } },
       h('span', { class: 'ticon', html: icon('resume') }), h('span', { class: 'ft' }, h('b', {}, 'Resume builder'), h('span', {}, 'Write, check and tailor your resume to a job')), h('span', { class: 'fc' }, 'Open →')),
     h('a', { class: 'findtile', href: toolUrl('exam-form-kit'), style: { '--tc': 'var(--c-optimize)' } },
-      h('span', { class: 'ticon', html: icon('grad') }), h('span', { class: 'ft' }, h('b', {}, 'Exam & job forms'), h('span', {}, 'Photo, signature, photo + signature and documents in the exact size')), h('span', { class: 'fc' }, 'Open →')));
+      h('span', { class: 'ticon', html: icon('grad') }), h('span', { class: 'ft' }, h('b', {}, 'Exam & job forms'), h('span', {}, 'Photo, signature, photo + signature and documents in the exact size')), h('span', { class: 'fc' }, 'Open →')),
+    h('a', { class: 'findtile', href: toolUrl('invoice-generator'), style: { '--tc': 'var(--c-convert)' } },
+      h('span', { class: 'ticon', html: icon('invoice') }), h('span', { class: 'ft' }, h('b', {}, 'Billing & invoices'), h('span', {}, 'GST invoices, quotations, receipts and bills as PDF, with UPI QR')), h('span', { class: 'fc' }, 'Open →')));
   draw();
   const isStandalone = matchMedia('(display-mode: standalone)').matches;
   return h('main', {},
@@ -385,7 +388,7 @@ function footer() {
       col('Image tools', ['compress-image', 'resize-image', 'remove-background', 'crop-image', 'convert-to-jpg']),
       col('AI & create', ['resume-builder', 'assistant', 'chat-pdf', 'translate', 'passport-photo', 'design-studio'])),
     h('div', { class: 'fbottom' }, `© ${new Date().getFullYear()} EditSupreme · Runs on your device`,
-      h('nav', { class: 'flegal', 'aria-label': 'About and legal' }, ...[['about', 'About'], ['contact', 'Contact'], ['privacy', 'Privacy Policy'], ['terms', 'Terms of Use']].map(([s, t]) => h('a', { href: `/${s}/` }, t)))));
+      h('nav', { class: 'flegal', 'aria-label': 'About and legal' }, ...[['about', 'About'], ['contact', 'Contact'], ['privacy', 'Privacy Policy'], ['terms', 'Terms of Use']].map(([s, t]) => h('a', { href: `/${s}/` }, t)), h('a', { href: '/about/#support', class: 'fsupport' }, 'Support us ☕'))));
 }
 
 const FEATURE_COLORS = { install: 'var(--c-convert)', offline: 'var(--c-optimize)', shield: 'var(--accent)', workflow: 'var(--c-flow)' };
@@ -573,7 +576,9 @@ async function route() {
     // About, Contact, Privacy or Terms: the page's own text between the header and the footer.
     document.title = seoTitle;
     app.append(h('main', {}, seoEl), footer(), aiFab());
-    window.scrollTo(0, 0);
+    // A link to a part of the page (/about/#support) goes there.
+    const target = /^#[\w-]+$/.test(location.hash) ? document.getElementById(location.hash.slice(1)) : null;
+    if (target) requestAnimationFrame(() => target.scrollIntoView({ block: 'start' })); else window.scrollTo(0, 0);
     return;
   } else {
     document.title = 'EditSupreme – Free PDF, Image & AI Tools Online, No Upload';
