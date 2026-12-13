@@ -3,6 +3,16 @@
 All notable changes to EditSupreme, newest first. Versions follow `package.json`
 (major.minor.patch: a new minor version adds tools or features, a patch fixes or tweaks).
 
+## [1.4.1] – 2026-12-13
+
+### Changed
+- **Faster first load:** the PDF engine (pdf.js, pdf-lib, JSZip) loads only when a PDF is opened. The script every page loads first went from about 1 MB to 66 KB.
+- Home page title and link preview now describe the whole site: “Free PDF, Image & AI Tools Online, No Upload”.
+- Every tool page now has a real H1 heading in its HTML.
+
+### Fixed
+- Favicons were missing on tool pages (`/merge-pdf/` and others) because they pointed to the page's own folder.
+
 ## [1.4.0] – 2026-11-18
 
 ### Added

@@ -415,7 +415,7 @@ async function route() {
     window.scrollTo(0, 0);
     return;
   } else {
-    document.title = 'EditSupreme – Your Complete PDF Editing Solution';
+    document.title = 'EditSupreme – Free PDF, Image & AI Tools Online, No Upload';
     app.append(home(), aiFab());
   }
   placeSeo(m?.[1]);

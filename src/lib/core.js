@@ -7,17 +7,9 @@ import JSZip from 'jszip';
 pdfjsLib.GlobalWorkerOptions.workerSrc = workerUrl;
 export { pdfjsLib, PDFDocument };
 
-export const readBytes = async (file) => new Uint8Array(await file.arrayBuffer());
+export { readBytes, isPdf, isImage, fmtSize, download } from './files.js';
 export const pdfBlob = (bytes) => new Blob([bytes], { type: 'application/pdf' });
 export const stem = (name) => name.replace(/\.[^.]+$/, '');
-export const isPdf = (f) => f.type === 'application/pdf' || /\.pdf$/i.test(f.name);
-export const isImage = (f) => /^image\//.test(f.type) || /\.(jpe?g|png|webp|gif|bmp)$/i.test(f.name);
-
-export function fmtSize(n) {
-  if (n < 1024) return n + ' B';
-  if (n < 1024 * 1024) return (n / 1024).toFixed(1) + ' KB';
-  return (n / 1024 / 1024).toFixed(2) + ' MB';
-}
 
 // pdf.js transfers (detaches) the buffer it is given, so always pass a copy.
 export function openPdfjs(bytes, password) {
@@ -64,17 +56,6 @@ export const canvasToBlob = (canvas, type = 'image/png', q = 0.92) =>
 
 export async function blobToBytes(blob) {
   return new Uint8Array(await blob.arrayBuffer());
-}
-
-export function download(blob, name) {
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = name;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 4000);
 }
 
 export async function zipOutputs(outputs, name = 'editsupreme.zip') {

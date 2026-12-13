@@ -782,7 +782,7 @@ main.wrap { padding-bottom: 84px; }
 /* ---------- tool page text for search engines (made at build time, see scripts/seo-pages.mjs) ---------- */
 .seo { padding: 40px 0 56px; border-top: 1px solid var(--line); background: var(--surface); color: var(--text); font-size: 15.5px; line-height: 1.65; }
 .seo .wrap { max-width: 980px; }
-.seo h2 { font-size: 26px; line-height: 1.25; margin: 6px 0 10px; }
+.seo h1, .seo h2 { font-size: 26px; line-height: 1.25; margin: 6px 0 10px; }
 .seo h3 { font-size: 18px; margin: 28px 0 10px; }
 .seo h4 { font-size: 12px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 0 0 8px; }
 .seolead { font-size: 17px; color: var(--muted); max-width: 760px; margin: 0; }

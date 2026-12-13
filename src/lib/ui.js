@@ -1,6 +1,13 @@
 // Tiny DOM helpers and the shared building blocks used by every tool page.
 import { icon } from './icons.js';
-import { fmtSize, isPdf, isImage, pdfThumb, readBytes, download, zipOutputs, openPdfjs, renderPage } from './core.js';
+import { fmtSize, isPdf, isImage, readBytes, download } from './files.js';
+
+// The PDF engine (pdf.js, pdf-lib, JSZip) is large, so it loads only when a PDF or ZIP is actually needed.
+const core = () => import('./core.js');
+const pdfThumb = async (...a) => (await core()).pdfThumb(...a);
+const openPdfjs = async (...a) => (await core()).openPdfjs(...a);
+const renderPage = async (...a) => (await core()).renderPage(...a);
+const zipOutputs = async (...a) => (await core()).zipOutputs(...a);
 
 export function h(tag, attrs = {}, ...kids) {
   const el = document.createElement(tag);

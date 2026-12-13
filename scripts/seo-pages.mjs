@@ -68,7 +68,7 @@ export function seoPages() {
 <section id="seo" class="seo" data-tool="${t.id}">
   <div class="wrap">
     <nav class="seocrumb" aria-label="Breadcrumb"><a href="/">EditSupreme</a> › <span>${esc(catName[t.cat] || 'Tools')}</span> › <span>${esc(extra ? extra.h : t.name)}</span></nav>
-    <h2>${esc(extra ? extra.h : `${t.name}: free, online and private`)}</h2>
+    <h1>${esc(extra ? extra.h : `${t.name}: free, online and private`)}</h1>
     <p class="seolead">${esc(c.i)}</p>
     <div class="seocols">
       <div><h3>How to use it</h3><ol>${steps.map((s) => `<li>${esc(s)}</li>`).join('')}</ol></div>
@@ -135,7 +135,7 @@ ${p.html}
       home = home.replace('<div id="app"></div>', `<div id="app"></div>
 <section id="seo" class="seo" data-tool="home">
   <div class="wrap">
-    <h2>Free online PDF, image and AI tools</h2>
+    <h1>Free online PDF, image and AI tools</h1>
     <p class="seolead">EditSupreme puts ${TOOLS.length} free tools in one place: edit, merge, split, compress and convert PDFs; resize, compress and convert images; remove backgrounds, make passport photos and design social posts. Everything runs in your browser, so your files stay private.</p>
     <h3>All free tools</h3>
     ${directory()}
