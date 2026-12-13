@@ -1,5 +1,6 @@
-// Ad spaces (Google AdSense). Everything is OFF until `client` is filled in: no ad space shows and no Google
-// script loads. After AdSense approves editsupreme.com:
+// Ad spaces (Google AdSense). The publisher ID is set and the AdSense script is in index.html's <head> (Google
+// needs it there to check the site). An ad space shows only once its slot number below is filled in.
+// After AdSense approves editsupreme.com:
 //   1. Paste your publisher ID below, e.g. 'ca-pub-1234567890123456' (it is public, not a password).
 //   2. In AdSense → Ads → By ad unit, make three "Display ads" units (responsive) and paste each unit's
 //      data-ad-slot number below. A place with no slot number stays without an ad.
@@ -10,7 +11,7 @@
 //   - never while someone is working, never next to a Download button, no pop-ups or sticky ads;
 //   - at most one ad per screen, always labelled "Advertisement", loaded only when scrolled into view.
 export const ADS = {
-  client: '',
+  client: 'ca-pub-1683006434176628',
   slots: {
     result: '', // download screen, below the result and its buttons
     article: '', // end of a tool's guide text (how-to and questions)
@@ -23,6 +24,8 @@ const preview = () => { try { return localStorage.getItem(PREVIEW_KEY) === '1'; 
 
 let scriptLoad = null;
 function loadScript() {
+  // The script is normally already in the page's <head>; ads queued before it finishes still show.
+  if (!scriptLoad && document.querySelector('script[src*="adsbygoogle.js"]')) scriptLoad = Promise.resolve();
   if (!scriptLoad) {
     scriptLoad = new Promise((resolve, reject) => {
       const s = document.createElement('script');

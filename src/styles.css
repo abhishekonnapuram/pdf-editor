@@ -1279,3 +1279,15 @@ a.findtile { text-decoration: none; }
 .mega.list2 { width: min(540px, 94vw); }
 .mega.list2 .megalist { grid-template-columns: 1fr 1fr; column-gap: 10px; }
 .mega.list2 a:not(.megatitle a) { padding: 5px 8px; font-size: 13.5px; }
+
+/* Phones: no sideways scrolling. The Install app button (shown by Chrome on Android) becomes an icon,
+   the logo may shrink, and as a safety net nothing can widen the page past the screen.
+   overflow-x: clip (not hidden) keeps the sticky top bar working. */
+html, body { overflow-x: clip; }
+.topbar .brand { min-width: 0; flex-shrink: 1; }
+.topbar .brand img { max-width: 100%; object-fit: contain; object-position: left center; }
+@media (max-width: 600px) {
+  .installbtn .lbl { display: none; }
+  .installbtn { padding: 0; width: 34px; height: 34px; justify-content: center; }
+  .topbar { gap: 8px; }
+}

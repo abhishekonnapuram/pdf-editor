@@ -12,7 +12,7 @@ export const CONTENT = {
       ['Does it understand Hindi or Hinglish?', 'Yes. Everyday phrases such as “is PDF ko chhota karo” are understood, as well as plain English.']]
   },
   'passport-photo': {
-    t: 'Passport Size Photo Maker Online – Free (India, US, UK, Visa)',
+    t: 'Passport Size Photo Maker – Free (India, US, UK, Visa)',
     d: 'Make passport, visa and ID photos for India, USA, UK, Schengen, Canada and more. AI finds your face, sets a white background and sizes it to the rules.',
     i: 'Take a photo against any wall and turn it into a correct passport size photo in seconds. The AI finds your face, replaces the background, and sizes your head to the official rules for the country you choose. You can download a single photo for online forms or a print sheet with several copies.',
     s: ['Choose a clear, front-facing photo of yourself.', 'Pick the country and document (passport, visa, OCI, PAN card and more).', 'Download the photo for online applications, or the print sheet for a photo shop.'],
@@ -149,7 +149,7 @@ export const CONTENT = {
     crumb: 'Documents',
     rel: ['deckcraft', 'ppt-to-pdf', 'compress', 'compress-word', 'compress-excel', 'pdf-to-ppt', 'compress-image'],
     t: 'Compress PowerPoint – Reduce PPTX Size Online, Free',
-    d: 'Reduce the size of PowerPoint presentations (PPTX) for email and sharing. Pictures inside are shrunk; slides, text and animations stay the same. Free, no upload.',
+    d: 'Reduce PowerPoint (PPTX) file size for email and sharing. Pictures inside are shrunk; slides, text and animations stay the same. Free, no upload.',
     i: 'Presentations get big because of the photos on each slide. This tool shrinks those pictures to a sensible size for screens, removes the preview thumbnail and repacks the file, so your PPTX is easy to email or upload.',
     q: [['Will my slides change?', 'Only the pictures get smaller. Text, layout, transitions and animations stay the same.'],
       ['Are videos inside the presentation compressed?', 'No. Videos and sounds are kept as they are.']]
@@ -565,8 +565,9 @@ Object.assign(CONTENT, {
       ['Where are my business details saved?', 'Only in your own browser. Nothing is sent to us.']]
   },
   'exam-form-kit': {
-    t: 'Exam Form Photo, Signature & Documents Resizer – SSC, UPSC, NEET, IBPS',
-    d: 'Make your photo, signature, thumb impression, declaration and documents match any exam or job form: exact pixels, KB and JPG or PDF. Free, no upload.',
+    h1: 'Exam form photo, signature and document resizer for SSC, UPSC, NEET, IBPS and RRB',
+    t: 'Exam Form Photo & Signature Resizer – SSC, UPSC, IBPS',
+    d: 'Resize photo, signature, thumb and documents for SSC, UPSC, NEET, IBPS, RRB and job forms: exact pixels, KB, JPG or PDF. Free, no upload.',
     i: 'Online exam and job forms reject files that are a few KB too big or a few pixels off. Pick your exam (bank exams, SSC, Railways, UPSC, NEET, JEE, CUET) or paste the rules from the recruitment notice, then add your files. Each one is fixed as soon as you add it: the photo is centred on your face (with a white background if you want), the signature is cleaned to dark ink on white paper, and every file is resized and fitted into the KB range in JPG. Certificates and mark sheets become one PDF or JPG under the size limit. It can also join your photo and signature into one picture with the signature below, print passport-size photos, check a file you already made, and download everything at once. Nothing is uploaded.',
     s: ['Choose your exam, or paste the photo and signature rules from the notice.', 'Add your photo, signature and other files (or take them with your phone camera). Each is fixed at once and marked ✅ Ready.', 'Download all the files in one ZIP, named and ready to upload, or print passport-size photos.'],
     q: [['Which exams does it know?', 'Bank exams (IBPS PO, Clerk and RRB, SBI, RBI), SSC, Railways (RRB), UPSC and NTA exams (NEET UG, JEE Main, CUET). For any other form, paste the rules from its notice or type the sizes on each card.'],
@@ -577,7 +578,7 @@ Object.assign(CONTENT, {
   },
   'resume-builder': {
     t: 'Free Resume Builder & Editor – Edit Your Old Resume Online',
-    d: 'Make or edit your resume free: import PDF, Word or a photo, 12 templates, and AI that tailors it to a job description without inventing facts. Download PDF and Word.',
+    d: 'Make or edit your resume free: import PDF, Word or a photo, pick from 12 templates, and let AI tailor it to a job without inventing facts. PDF and Word.',
     i: 'Build a resume from scratch or bring in the one you already have. Import a PDF, Word file or even a photo of your old resume and it is sorted into editable sections. Like a design you saw? Upload a picture of it and EditSupreme sets up the closest layout, colour, fonts and photo style. Drag sections and entries into any order, hide or rename them, add your own sections, and switch between 12 templates with a live preview. The checker points out missing details, weak wording and spelling slips. Paste a job description and it shows the keywords you are missing, then AI can rewrite your summary and points for that job, using only facts already in your resume, and save it as a separate copy. Download as PDF, Word or ATS-friendly plain text. Everything stays in your browser.',
     s: ['Start a new resume, or press “Import old resume” and choose your PDF, Word file or photo.', 'Edit the text, drag sections into the order you want, and pick a template, colour and font in Design.', 'Open “Check & improve”, paste the job description and press “Rewrite my resume for this job”.', 'Review the changes, save them as a copy for that job, and download PDF or Word.'],
     q: [['Can I edit a resume I already have?', 'Yes. Import a PDF, Word (.docx) file or a photo of it. The text is read on your device and placed into editable sections. Check each section afterwards, because no reader is perfect.'],
@@ -614,7 +615,7 @@ Object.assign(CONTENT, {
   },
   'ai-video-ad': {
     "t": "AI Video Ad Maker – Free Reels & Video Ads from Photos",
-    "d": "Make video ads, reels and shorts from your photos and clips. AI writes the script and voice-over, copies the style of ads you like, and exports MP4. Free, no watermark.",
+    "d": "Make video ads, reels and shorts from your photos and clips. AI writes the script and voice-over and copies ads you like. MP4, free, no watermark.",
     "i": "Create video ads without expensive subscriptions. Add your product photos or clips, say what you are selling and the offer, and optionally add screenshots or videos of ads you like. EditSupreme copies their colours, mood and pace (not their pictures or words), writes a hook-first script with on-device AI, chooses fonts that fit, and builds scenes with motion, transitions, your logo and music. Add a natural AI voice-over, edit any scene, and export a 9:16, 1:1, 4:5 or 16:9 video. For finishing touches, open it in FilmCraft, our full video editor.",
     "s": [
       "Add your photos or clips, and (optionally) a few ads you like as reference.",
@@ -752,7 +753,7 @@ export const EXTRA = [
   {
     slug: 'tailor-resume-to-job-description', tool: 'resume-builder',
     t: 'Tailor Your Resume to a Job Description with AI – Free',
-    d: 'Paste a job description and AI rewrites your resume for that job, using only facts already in it. See missing keywords, review every change, download PDF or Word.',
+    d: 'Paste a job description and AI rewrites your resume for that job using only your real facts. See missing keywords, review each change, get PDF or Word.',
     h: 'Tailor your resume to a job description',
     i: 'Recruiters and applicant tracking systems look for the words in the job advert. Paste the job description and EditSupreme shows which of its keywords your resume is missing, then AI rewrites your summary and each job and project point for that role and moves the most relevant points to the top. Every rewrite is checked so it never adds a skill, tool, number or title you did not write, and you see each change side by side before it is used. Save it as a separate copy for that job and keep your original as it is.',
     s: ['Open the Resume builder and import your resume (PDF, Word or a photo), or write one.', 'Go to “Check & improve”, paste the job description, and press “Rewrite my resume for this job”.', 'Review the changes, tick the missing keywords you really have, save it as a copy for that job and download PDF or Word.'],
@@ -763,7 +764,7 @@ export const EXTRA = [
   {
     slug: 'resume-checker', tool: 'resume-builder',
     t: 'Free Resume Checker – Score, Keywords & ATS Tips',
-    d: 'Check your resume for free: a score out of 100, missing details, weak wording, spelling slips and the job keywords you are missing. Fix it and download PDF or Word.',
+    d: 'Check your resume free: a score out of 100, missing details, weak wording, spelling slips and missing job keywords. Fix it and download PDF or Word.',
     h: 'Check your resume for free',
     i: 'Import your resume from PDF, Word or a photo and open “Check & improve”. You get a score out of 100 and a list of what to fix: missing contact details, points without results, weak or repeated words, spelling slips and pages that run too long. Paste a job description to see which of its keywords your resume does not mention yet. Switch to the ATS plain template for a simple one-column layout that tracking systems read well.',
     s: ['Open the Resume builder and press “Import old resume” to bring in your PDF, Word file or photo.', 'Open “Check & improve” to see your score and what to fix, and paste a job description to check keywords.', 'Fix the points it lists and download PDF, Word or plain text.'],

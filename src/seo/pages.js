@@ -8,8 +8,8 @@ const mail = `<a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a>`;
 export const INFO_PAGES = [
   {
     slug: 'about',
-    t: 'About EditSupreme – Free, Private PDF, Image, Resume & AI Tools',
-    d: 'EditSupreme gives everyone free, private tools for PDFs, photos, resumes, exam forms and AI, right in the browser. Our motto: your files, your device, free for everyone.',
+    t: 'About EditSupreme – Free, Private PDF, Image & AI Tools',
+    d: 'EditSupreme gives everyone free, private tools for PDFs, photos, resumes, exam forms and AI in the browser. Motto: your files, your device, free for everyone.',
     h: 'About EditSupreme',
     html: `
 <p class="aboutmotto">“Your files, your device, free for everyone.”</p>

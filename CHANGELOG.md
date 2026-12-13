@@ -3,6 +3,18 @@
 All notable changes to EditSupreme, newest first. Versions follow `package.json`
 (major.minor.patch: a new minor version adds tools or features, a patch fixes or tweaks).
 
+## [1.9.2] – 2026-12-14
+
+### Added
+- **Google AdSense set up for review** with publisher ID pub-1683006434176628: the AdSense code is in the <head> of every page (all 104 checked) so Google can verify the site, and ads.txt is published with the matching line. No ad shows yet: each of the three ad places (download screen, end of guide text, home page) turns on only when its ad unit number is added in src/lib/ads.js after approval. The site reuses the script in the head instead of loading it twice.
+
+### Fixed
+- **Phones: the page no longer shifts sideways or shows an empty strip on the right.** When Chrome or Brave on Android offered the "Install app" button, the top bar grew wider than the screen (383 px on a 360 px phone), so the whole page could be dragged left and the text was cut off. On screens up to 600 px the button is now an icon (still read out as "Install app"), the logo can shrink if space runs out, and the page clips anything wider than the screen without breaking the sticky top bar.
+- Search result titles and descriptions that Google would cut off with "...". Every page now has a title of 60 characters or less and a description of 160 or less (checked on all 104 pages):
+  - Exam Form Kit: title "Exam Form Photo & Signature Resizer – SSC, UPSC, IBPS" (was 70 characters). NEET, RRB, thumb and documents moved into the description, and the page heading now reads "Exam form photo, signature and document resizer for SSC, UPSC, NEET, IBPS and RRB".
+  - Shorter titles for Passport photo and About.
+  - Shorter descriptions for Compress PowerPoint, Resume builder, AI video ad maker, Tailor resume, Resume checker and About.
+
 ## [1.9.1] – 2026-12-13
 
 ### Added

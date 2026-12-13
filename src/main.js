@@ -224,11 +224,11 @@ function renderInstall() {
   if (!slot) return;
   slot.replaceChildren();
   if (installPrompt) {
-    slot.append(h('button', { class: 'btn small primary', type: 'button', onclick: async () => {
+    slot.append(h('button', { class: 'btn small primary installbtn', type: 'button', 'aria-label': 'Install app', title: 'Install app', onclick: async () => {
       installPrompt.prompt();
       await installPrompt.userChoice;
       installPrompt = null; renderInstall();
-    } }, h('span', { html: icon('install') }), 'Install app'));
+    } }, h('span', { html: icon('install') }), h('span', { class: 'lbl' }, 'Install app')));
   }
 }
 
