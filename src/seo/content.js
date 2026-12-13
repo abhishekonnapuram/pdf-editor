@@ -91,6 +91,9 @@ export const CONTENT = {
       ['Is it free?', 'Yes, with no sign-up.']]
   },
   'wordcraft': {
+    h1: 'Online Word editor (WordCraft): edit DOCX files free',
+    crumb: 'Documents',
+    rel: ['compress-word', 'word-to-pdf', 'pdf-to-word', 'gridcraft', 'deckcraft', 'pdfcraft', 'resume-builder', 'image-to-text'],
     t: 'Online Word Editor – Edit DOCX Files Free in Your Browser',
     d: 'Open, edit and save Word documents (DOCX, DOC, ODT, RTF) online with a full word processor. Free, no sign-up, and your file never leaves your device.',
     i: 'WordCraft is a complete word processor that runs in your browser. Open a Word document, change the text, styles, tables and pictures, and save it again as DOCX, or start a new letter, report or assignment from scratch.',
@@ -99,6 +102,9 @@ export const CONTENT = {
       ['Is it free?', 'Yes, with no sign-up and no watermark.']]
   },
   'gridcraft': {
+    h1: 'Online Excel editor (GridCraft): edit spreadsheets free',
+    crumb: 'Documents',
+    rel: ['compress-excel', 'excel-to-pdf', 'pdf-to-excel', 'wordcraft', 'deckcraft', 'invoice-generator', 'pdfcraft'],
     t: 'Online Excel Editor – Edit XLSX Spreadsheets Free',
     d: 'Open, edit and save Excel spreadsheets (XLSX, XLS, ODS, CSV) online with formulas, formatting and charts. Free, no sign-up, files stay on your device.',
     i: 'GridCraft is a full spreadsheet app in your browser. Open an Excel or CSV file, edit cells and formulas, format tables, add sheets and charts, and save it again as XLSX.',
@@ -107,6 +113,9 @@ export const CONTENT = {
       ['Is my spreadsheet uploaded?', 'No. It is opened and edited on your own device.']]
   },
   'deckcraft': {
+    h1: 'Online PowerPoint editor (DeckCraft): edit presentations free',
+    crumb: 'Documents',
+    rel: ['compress-powerpoint', 'ppt-to-pdf', 'pdf-to-ppt', 'wordcraft', 'gridcraft', 'ai-voiceover', 'pdfcraft'],
     t: 'Online PowerPoint Editor – Edit PPTX Presentations Free',
     d: 'Open, edit, present and save PowerPoint presentations (PPTX, PPT) online. Free, no sign-up, and your slides never leave your device.',
     i: 'DeckCraft is a full presentation app in your browser. Open a PowerPoint file, change text, pictures and shapes, rearrange slides, present full screen, and save it again as PPTX.',
@@ -115,6 +124,9 @@ export const CONTENT = {
       ['Is it free?', 'Yes, with no sign-up.']]
   },
   'compress-word': {
+    h1: 'Compress Word files: reduce DOCX size, free and private',
+    crumb: 'Documents',
+    rel: ['wordcraft', 'word-to-pdf', 'compress', 'compress-excel', 'compress-powerpoint', 'pdf-to-word', 'compress-image'],
     t: 'Compress Word File – Reduce DOCX Size Online, Free',
     d: 'Reduce the size of Word documents (DOCX) for email and upload forms. Pictures inside are shrunk; text and layout stay the same. Free, no upload.',
     i: 'Word files are usually big because of the photos and screenshots inside them. This tool makes those pictures smaller, removes the preview thumbnail and repacks the document, so you get the same DOCX in a fraction of the size.',
@@ -123,6 +135,9 @@ export const CONTENT = {
       ['Can it compress old .doc files?', 'Save them as .docx first, in Word or in the WordCraft editor on this site.']]
   },
   'compress-excel': {
+    h1: 'Compress Excel files: reduce XLSX size, free and private',
+    crumb: 'Documents',
+    rel: ['gridcraft', 'excel-to-pdf', 'compress', 'compress-word', 'compress-powerpoint', 'pdf-to-excel'],
     t: 'Compress Excel File – Reduce XLSX Size Online, Free',
     d: 'Reduce the size of Excel spreadsheets (XLSX) for email and sharing. Pictures inside are shrunk and the file is repacked; formulas and data stay the same.',
     i: 'Make an Excel file smaller without touching your data. Pictures and logos inside the workbook are shrunk and the file is repacked at the strongest compression, so formulas, sheets and formatting stay exactly as they were.',
@@ -130,6 +145,9 @@ export const CONTENT = {
       ['My spreadsheet has no pictures. Will it get smaller?', 'A little, from repacking. Most of the size in such files is the data itself.']]
   },
   'compress-powerpoint': {
+    h1: 'Compress PowerPoint files: reduce PPTX size, free and private',
+    crumb: 'Documents',
+    rel: ['deckcraft', 'ppt-to-pdf', 'compress', 'compress-word', 'compress-excel', 'pdf-to-ppt', 'compress-image'],
     t: 'Compress PowerPoint – Reduce PPTX Size Online, Free',
     d: 'Reduce the size of PowerPoint presentations (PPTX) for email and sharing. Pictures inside are shrunk; slides, text and animations stay the same. Free, no upload.',
     i: 'Presentations get big because of the photos on each slide. This tool shrinks those pictures to a sensible size for screens, removes the preview thumbnail and repacks the file, so your PPTX is easy to email or upload.',
@@ -823,13 +841,15 @@ export const COMMON_Q = [
 // describes what the site offers and links to its main tools. [tool id, link text] pairs; the link text
 // defaults to the tool's name.
 export const HOME = {
-  h1: 'Free online PDF, image, resume and AI tools',
+  h1: 'Free online PDF, image, document, resume and AI tools',
   lead: 'EditSupreme puts {n} free tools in one place. Edit and convert PDFs, fix and resize photos, remove backgrounds, make passport photos, build a resume that fits the job, design social posts, and use AI to chat with documents, translate, turn speech into text and make voice-overs. Everything runs in your own browser, so your files are never uploaded, and there is no sign-up, watermark or daily limit.',
   areas: [
     { h: 'PDF tools', p: 'Edit text and pictures in a PDF, merge and split files, compress them for email, and convert to and from Word, Excel, PowerPoint and JPG. Sign, fill forms, add page numbers or a watermark, protect or unlock with a password, black out private details, and make scanned PDFs searchable with OCR in 12 languages.',
       links: ['edit', 'merge', 'split', 'compress', 'pdf-to-word', 'word-to-pdf', 'pdf-to-jpg', 'jpg-to-pdf', 'sign', 'protect', 'ocr', 'scan'] },
     { h: 'Image and photo tools', p: 'Compress, resize, crop, rotate and convert pictures (JPG, PNG, WEBP, HEIC). Remove or replace a background with AI, enlarge small photos 2× or 4× with AI, blur faces, add a watermark, make a collage or a meme, and copy the text out of any picture.',
       links: ['compress-image', 'resize-image', 'crop-image', 'convert-to-jpg', 'remove-background', 'upscale-image', 'photo-editor', 'collage-maker', 'image-to-text', 'blur-face'] },
+    { h: 'Word, Excel and PowerPoint documents', p: 'Open, edit and save Word documents, Excel spreadsheets and PowerPoint presentations right in your browser, with no Office install: WordCraft for DOCX, DOC, ODT and RTF, GridCraft for XLSX, XLS, ODS and CSV with formulas, and DeckCraft for PPTX and PPT with a full-screen slide show. Make big files small enough to email by compressing the pictures inside, and convert Word, Excel and PowerPoint to and from PDF.',
+      links: [['wordcraft', 'Online Word editor'], ['gridcraft', 'Online Excel editor'], ['deckcraft', 'Online PowerPoint editor'], 'compress-word', 'compress-excel', 'compress-powerpoint', 'word-to-pdf', 'pdf-to-word', 'excel-to-pdf', 'ppt-to-pdf'] },
     { h: 'Exam and job forms', p: 'The Exam Form Kit makes every file a form asks for in the exact pixels, KB and format: photo, signature, thumb impression, handwritten declaration, photo with signature below, and certificates as one PDF under the size limit. Pick SSC, UPSC, NEET, IBPS or Railways, or paste the rules from the notice.',
       links: [['exam-form-kit', 'Exam Form Kit'], 'exam-photo'] },
     { h: 'Passport, ID and exam photos', p: 'Make passport and visa photos for India, the USA, the UK, Schengen, Canada and more: the AI finds your face, sets the right size and replaces the background. Resize your photo and signature to the exact size and file size that exam and job forms (SSC, UPSC, NEET, IBPS…) ask for, and print ID cards on A4.',

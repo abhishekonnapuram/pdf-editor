@@ -3,6 +3,26 @@
 All notable changes to EditSupreme, newest first. Versions follow `package.json`
 (major.minor.patch: a new minor version adds tools or features, a patch fixes or tweaks).
 
+## [1.9.1] – 2026-12-13
+
+### Added
+- **Documents menu**, after PDF and Image, in the top bar, the phone menu, the home page "What do you want to work on?" tiles and the tool-list tabs. Four columns:
+  - Edit: WordCraft, GridCraft, DeckCraft, PdfCraft.
+  - Compress: Compress Word, Compress Excel, Compress PowerPoint.
+  - Convert: Word, Excel and PowerPoint to and from PDF, Image to text.
+  - Create: Resume builder, Invoice generator, ID card print.
+- Three document stories in the home slider: editing Word files without Word, compressing a big presentation, updating an Excel sheet.
+- Home page text for search engines: a "Word, Excel and PowerPoint documents" section with links to the editors, compressors and converters.
+- Tool pages can set their own heading, breadcrumb and related tools. The six document pages use them, for example "Online Word editor (WordCraft): edit DOCX files free" under Documents, linking to the other document tools.
+
+### Changed
+- Top bar labels are shorter (PDF, Image, Documents, Design, AI, More); each menu still shows its full name.
+- PDF menu: the columns pack top to bottom and Convert is split into "Convert to PDF" and "Convert from PDF", so the whole menu fits on screen without scrolling. The Word, Excel and PowerPoint converters moved to Documents.
+- Image and Design menus show two columns instead of one long scrolling list.
+- More tools now holds Everyday (Exam Form Kit, QR code generator) and Video & audio. The home "Documents" tab became the Documents group.
+- Every tool is still in exactly one menu: PDF 31, Image 15, Documents 17, Edit & Design 13, AI 5, More 6 (87 tools).
+- Top bar fit: "AI Assistant" hides below 1,360 px (the floating Ask AI button stays), "Resume builder" below 1,260 px (it is in the Documents menu), and the ☰ menu takes over below 1,180 px. Checked from 1,190 to 1,536 px with the Install app button showing.
+
 ## [1.9.0] – 2026-12-13
 
 ### Added

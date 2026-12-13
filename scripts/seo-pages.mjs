@@ -65,13 +65,14 @@ export function seoPages() {
         const related = [
           ...EXTRA.filter((e) => e.tool === t.id && e.slug !== slug).map((e) => `<a href="/${e.slug}/">${esc(e.h)}</a>`),
           ...(extra ? [link(t)] : []),
-          ...TOOLS.filter((o) => o.cat === t.cat && o.id !== t.id && SLUGS[o.id]).slice(0, 8).map(link)
+          // A page can name its own related tools (c.rel); otherwise tools of the same kind are shown.
+          ...(c.rel ? c.rel.map((id) => TOOLS.find((o) => o.id === id)).filter((o) => o && SLUGS[o.id]) : TOOLS.filter((o) => o.cat === t.cat && o.id !== t.id && SLUGS[o.id]).slice(0, 8)).map(link)
         ];
         const section = `
 <section id="seo" class="seo" data-tool="${t.id}">
   <div class="wrap">
-    <nav class="seocrumb" aria-label="Breadcrumb"><a href="/">EditSupreme</a> › <span>${esc(catName[t.cat] || 'Tools')}</span> › <span>${esc(extra ? extra.h : t.name)}</span></nav>
-    <h1>${esc(extra ? extra.h : `${t.name}: free, online and private`)}</h1>
+    <nav class="seocrumb" aria-label="Breadcrumb"><a href="/">EditSupreme</a> › <span>${esc(c.crumb || catName[t.cat] || 'Tools')}</span> › <span>${esc(extra ? extra.h : t.name)}</span></nav>
+    <h1>${esc(extra ? extra.h : c.h1 || `${t.name}: free, online and private`)}</h1>
     <p class="seolead">${esc(c.i)}</p>
     <div class="seocols">
       <div><h3>How to use it</h3><ol>${steps.map((s) => `<li>${esc(s)}</li>`).join('')}</ol></div>

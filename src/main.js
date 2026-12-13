@@ -103,24 +103,39 @@ if ('launchQueue' in window) {
   });
 }
 
-// Five easy groups so people can find a tool: PDF, image, editing & design, AI, and more (everyday, video & audio).
-// Each tool is in exactly one group.
+// Six easy groups so people can find a tool: PDF, image, documents (Word, Excel, PowerPoint), editing & design,
+// AI, and more (everyday, video & audio). Each tool is in exactly one group.
 const PDF_CATS = ['organize', 'optimize', 'convert', 'edit', 'security', 'intel', 'workflows'];
 const AI_POWERED = ['remove-background', 'upscale-image', 'blur-face', 'ocr', 'translate', 'summarize', 'font-finder', 'image-hd', 'screenshot-to-template', 'image-to-layers', 'image-to-editable', 'audio-to-text', 'ai-voiceover', 'ai-video-ad'];
-// "More tools": documents & everyday helpers, and video & audio, which do not fit PDF, image, design or AI.
+// "Documents": everything for Word, Excel and PowerPoint files (edit, compress, convert) and documents you make.
+const DOC_COLS = [
+  ['Edit', ['wordcraft', 'gridcraft', 'deckcraft', 'pdfcraft']],
+  ['Compress', ['compress-word', 'compress-excel', 'compress-powerpoint']],
+  ['Convert', ['word-to-pdf', 'pdf-to-word', 'excel-to-pdf', 'pdf-to-excel', 'ppt-to-pdf', 'pdf-to-ppt', 'image-to-text']],
+  ['Create', ['resume-builder', 'invoice-generator', 'id-card-print']]
+];
+// "More tools": everyday helpers and video & audio, which do not fit PDF, image, documents, design or AI.
 const MORE_COLS = [
-  ['Office documents', ['wordcraft', 'gridcraft', 'deckcraft', 'pdfcraft', 'compress-word', 'compress-excel', 'compress-powerpoint']],
-  ['Documents & everyday', ['resume-builder', 'invoice-generator', 'exam-form-kit', 'id-card-print', 'image-to-text', 'qr-code']],
+  ['Everyday', ['exam-form-kit', 'qr-code']],
   ['Video & audio', ['video-to-mp3', 'audio-to-text', 'ai-voiceover', 'ai-video-ad']]
 ];
+const DOCS = DOC_COLS.flatMap(([, ids]) => ids);
 const MORE = MORE_COLS.flatMap(([, ids]) => ids);
-const notMore = (t) => !MORE.includes(t.id);
+const notMore = (t) => !MORE.includes(t.id) && !DOCS.includes(t.id);
+// The PDF menu's Convert column is split in two so no column gets too long.
+const pdfCols = () => PDF_CATS.flatMap((c) => {
+  const ts = TOOLS.filter((t) => t.cat === c && !t.server && notMore(t));
+  if (c !== 'convert') return [[catName(c), ts]];
+  const from = ts.filter((t) => /^PDF to /i.test(t.name));
+  return [['Convert to PDF', ts.filter((t) => !from.includes(t))], ['Convert from PDF', from]];
+}).filter(([, ts]) => ts.length);
 const GROUPS = [
-  { id: 'pdf', name: 'PDF tools', icon: 'page', color: 'var(--c-convert)', blurb: 'Merge, split, compress, convert, protect', has: (t) => PDF_CATS.includes(t.cat) && !t.server && notMore(t) },
-  { id: 'image', name: 'Image tools', icon: 'image', color: 'var(--c-image)', blurb: 'Compress, resize, remove background, passport & exam photos', has: (t) => t.cat === 'image' && notMore(t) },
-  { id: 'design', name: 'Edit & Design', icon: 'pen', color: 'var(--c-design)', blurb: 'Design posts, fonts, photo, video and audio apps', has: (t) => (t.cat === 'design' || t.cat === 'photo') && notMore(t) },
-  { id: 'ai', name: 'AI tools', icon: 'ai', color: 'var(--c-ai)', blurb: 'Assistant, chat with PDF, writer, smart crop, passport photo', has: (t) => t.cat === 'ai' && notMore(t) },
-  { id: 'more', name: 'More tools', icon: 'grid', color: 'var(--c-organize)', blurb: 'Word, Excel & PowerPoint editors, resume, invoices, QR codes, MP3', has: (t) => MORE.includes(t.id) }
+  { id: 'pdf', name: 'PDF tools', short: 'PDF', icon: 'page', color: 'var(--c-convert)', blurb: 'Merge, split, compress, convert, protect', has: (t) => PDF_CATS.includes(t.cat) && !t.server && notMore(t) },
+  { id: 'image', name: 'Image tools', short: 'Image', icon: 'image', color: 'var(--c-image)', blurb: 'Compress, resize, remove background, passport & exam photos', has: (t) => t.cat === 'image' && notMore(t) },
+  { id: 'documents', name: 'Documents', short: 'Documents', icon: 'word', color: 'var(--c-convert)', blurb: 'Edit and compress Word, Excel & PowerPoint, convert, resume, invoices', has: (t) => DOCS.includes(t.id), cols: DOC_COLS },
+  { id: 'design', name: 'Edit & Design', short: 'Design', icon: 'pen', color: 'var(--c-design)', blurb: 'Design posts, fonts, photo, video and audio apps', has: (t) => (t.cat === 'design' || t.cat === 'photo') && notMore(t) },
+  { id: 'ai', name: 'AI tools', short: 'AI', icon: 'ai', color: 'var(--c-ai)', blurb: 'Assistant, chat with PDF, writer, smart crop, passport photo', has: (t) => t.cat === 'ai' && notMore(t) },
+  { id: 'more', name: 'More tools', short: 'More', icon: 'grid', color: 'var(--c-organize)', blurb: 'Exam Form Kit, QR codes, MP3, voice-over, video ads', has: (t) => MORE.includes(t.id), cols: MORE_COLS }
 ];
 const groupTools = (g) => TOOLS.filter(g.has);
 const catName = (id) => (CATEGORIES.find((c) => c[0] === id) || [id, id])[1];
@@ -128,14 +143,9 @@ const catName = (id) => (CATEGORIES.find((c) => c[0] === id) || [id, id])[1];
 /** The list of tools inside a menu: PDF tools are shown in columns by kind, the others as one list. */
 function menuList(g, onPick) {
   const link = (t) => h('a', { href: toolUrl(t.id), onclick: onPick, style: { '--tc': CAT_COLOR[t.cat] } }, h('span', { class: 'mi', html: icon(t.icon) }), t.name, AI_POWERED.includes(t.id) && h('span', { class: 'aitag', title: 'Uses AI' }, 'AI'));
-  if (g.id === 'pdf') return h('div', { class: 'megacols' }, PDF_CATS.map((c) => {
-    const ts = TOOLS.filter((t) => t.cat === c && !t.server);
-    return ts.length ? h('div', { class: 'megacol' }, h('div', { class: 'megah' }, catName(c)), ts.map(link)) : null;
-  }));
-  if (g.id === 'more') return h('div', { class: 'megacols' }, MORE_COLS.map(([title, ids]) => {
-    const ts = ids.map((id) => TOOLS.find((t) => t.id === id)).filter(Boolean);
-    return ts.length ? h('div', { class: 'megacol' }, h('div', { class: 'megah' }, title), ts.map(link)) : null;
-  }));
+  const col = ([title, ts]) => (ts.length ? h('div', { class: 'megacol' }, h('div', { class: 'megah' }, title), ts.map(link)) : null);
+  if (g.id === 'pdf') return h('div', { class: 'megacols' }, pdfCols().map(col));
+  if (g.cols) return h('div', { class: 'megacols' }, g.cols.map(([title, ids]) => col([title, ids.map((id) => TOOLS.find((t) => t.id === id)).filter(Boolean)])));
   return h('div', { class: 'megalist' }, groupTools(g).map(link));
 }
 
@@ -191,8 +201,8 @@ function header() {
   const nav = h('nav', { class: 'topnav' },
     GROUPS.map((g) => {
       const box = h('div', { class: 'navgroup' },
-        h('button', { type: 'button', class: 'navbtn', 'aria-haspopup': 'true', onclick: (e) => { const was = box.classList.contains('open'); closeAll(); box.classList.toggle('open', !was); e.stopPropagation(); } }, g.name, h('span', { class: 'car', html: icon('down') })),
-        h('div', { class: 'mega' + (g.id === 'pdf' ? ' wide' : g.id === 'more' ? ' two' : '') }, h('div', { class: 'megatitle' }, g.name, h('a', { href: '/', onclick: () => { filter = 'g:' + g.id; closeAll(); setTimeout(() => document.getElementById('tools')?.scrollIntoView({ behavior: 'smooth' }), 300); } }, 'See all ' + groupTools(g).length + ' →')), menuList(g, closeAll)));
+        h('button', { type: 'button', class: 'navbtn', 'aria-haspopup': 'true', 'aria-label': g.name, onclick: (e) => { const was = box.classList.contains('open'); closeAll(); box.classList.toggle('open', !was); e.stopPropagation(); } }, g.short || g.name, h('span', { class: 'car', html: icon('down') })),
+        h('div', { class: 'mega' + (g.id === 'pdf' ? ' wide' : g.id === 'documents' ? ' docs' : g.id === 'more' ? ' two' : groupTools(g).length > 8 ? ' list2' : '') }, h('div', { class: 'megatitle' }, g.name, h('a', { href: '/', onclick: () => { filter = 'g:' + g.id; closeAll(); setTimeout(() => document.getElementById('tools')?.scrollIntoView({ behavior: 'smooth' }), 300); } }, 'See all ' + groupTools(g).length + ' →')), menuList(g, closeAll)));
       return box;
     }),
     h('a', { href: toolUrl('exam-form-kit'), class: 'navexam' }, 'Exam forms'),
@@ -317,7 +327,6 @@ function openSearch() {
 // Tabs for a job rather than a kind of tool: the main tool first, then the others people need for that job.
 const KITS = [
   { id: 'exam', name: 'Exam forms', tools: ['exam-form-kit', 'exam-photo', 'passport-photo', 'compress-image', 'resize-image', 'crop-image', 'convert-to-jpg', 'jpg-to-pdf', 'compress', 'scan', 'id-card-print', 'merge'] },
-  { id: 'documents', name: 'Documents', tools: ['wordcraft', 'gridcraft', 'deckcraft', 'compress-word', 'compress-excel', 'compress-powerpoint', 'word-to-pdf', 'pdf-to-word', 'excel-to-pdf', 'pdf-to-excel', 'ppt-to-pdf', 'pdf-to-ppt', 'pdfcraft', 'scan', 'image-to-editable', 'image-to-text', 'forms', 'sign', 'edit', 'ocr', 'pdf-to-text', 'compare', 'resume-builder', 'invoice-generator', 'id-card-print'] },
   { id: 'resume', name: 'Resume', tools: ['resume-builder', 'pdf-to-word', 'word-to-pdf', 'compress', 'edit', 'passport-photo', 'ai-writer', 'merge'] },
   { id: 'billing', name: 'Billing', tools: ['invoice-generator', 'sign', 'merge', 'compress', 'protect', 'jpg-to-pdf', 'scan', 'qr-code'] }
 ].map((k) => ({ ...k, tools: k.tools.filter((id) => TOOLS.some((t) => t.id === id)) }));
@@ -630,12 +639,15 @@ const USE_CASES = [
   ['exam-form-kit', 'grad', 'var(--c-optimize)', 'Filling an SSC, UPSC, NEET or bank form?', 'Photo, signature and documents in the exact size, in 2 minutes'],
   ['compress', 'compress', 'var(--c-convert)', 'Form says “PDF under 200 KB”?', 'Compress your PDF to the size you need, text stays sharp'],
   ['invoice-generator', 'invoice', 'var(--c-organize)', 'Running a shop or small business?', 'GST invoices, quotations and receipts as PDF, with UPI QR'],
+  ['wordcraft', 'word', 'var(--c-convert)', 'No Word on this computer?', 'Open, edit and save DOCX files right in your browser'],
+  ['compress-powerpoint', 'ppt', 'var(--c-organize)', 'Presentation too big to email?', 'Compress PowerPoint, Word and Excel files, slides unchanged'],
   ['resume-builder', 'resume', 'var(--c-design)', 'Applying for a job?', 'Build your resume and tailor it to the job description'],
   ['passport-photo', 'passport', 'var(--c-image)', 'Need a passport or visa photo?', 'AI sets the right size and makes the background white'],
   ['compress-image', 'image', 'var(--c-image)', 'Photo too big to upload?', 'Reduce it to 20 KB, 50 KB or any size, in JPG'],
   ['remove-background', 'cutout', 'var(--c-photo)', 'Selling online or making a thumbnail?', 'Remove the background from any photo in one click'],
   ['sign', 'sign', 'var(--c-security)', 'Need to sign a document?', 'Sign a PDF on your phone: no printing, no scanning'],
   ['pdf-to-word', 'word', 'var(--c-convert)', 'Need to change text in a PDF?', 'Turn it into an editable Word file, layout kept'],
+  ['gridcraft', 'excel', 'var(--c-optimize)', 'Need to update an Excel sheet?', 'Edit XLSX and CSV files with formulas, no install'],
   ['chat-pdf', 'chat', 'var(--c-ai)', 'Long PDF and no time to read it?', 'Ask it questions and get answers with page numbers'],
   ['ai-voiceover', 'wave', 'var(--c-ai)', 'Making a video or presentation?', 'Turn your text into a natural voice-over, free'],
   ['design-studio', 'palette', 'var(--c-design)', 'Need a poster or social media post?', 'Design it in minutes from ready-made templates']
