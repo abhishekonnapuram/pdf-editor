@@ -42,6 +42,22 @@ for (const [name, version] of Object.entries(CRAFTS)) {
   console.log(`${name} ${version}: ready (${size.toFixed(0)} MB)`);
 }
 
+// Keep the apps out of search results: they are tools inside EditSupreme, not pages of their own.
+// Google showed /filmcraft/index.html as a duplicate and listed .wasm and font files. This adds a
+// noindex header to every file in each app folder (the apps work exactly the same). Runs every time,
+// also for apps that were already downloaded, and is added only once.
+const NOINDEX = `
+# EditSupreme: keep this app's pages and files out of search results.
+<IfModule mod_headers.c>
+  Header set X-Robots-Tag "noindex, nofollow"
+</IfModule>
+`;
+for (const name of Object.keys(CRAFTS)) {
+  const ht = path.join(root, 'public', name, '.htaccess');
+  const old = existsSync(ht) ? await readFile(ht, 'utf8') : '';
+  if (!old.includes('X-Robots-Tag')) { await writeFile(ht, old.replace(/\s*$/, '\n') + NOINDEX); console.log(`${name}: noindex added`); }
+}
+
 async function du(dir) {
   let n = 0;
   for (const f of await readdir(dir)) { const p = path.join(dir, f); const s = await stat(p); n += s.isDirectory() ? await du(p) : s.size; }

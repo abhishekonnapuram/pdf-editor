@@ -3,6 +3,11 @@
 All notable changes to EditSupreme, newest first. Versions follow `package.json`
 (major.minor.patch: a new minor version adds tools or features, a patch fixes or tweaks).
 
+## [1.9.3] – 2026-12-14
+
+### Fixed
+- **ArtCraft apps kept out of Google search.** Search Console listed /filmcraft/index.html as a duplicate page and app program and font files as "crawled, not indexed". Each app folder's .htaccess now sends a noindex header, so Google leaves the app pages and files out while all 10 apps work as before. `npm run fetch-crafts` adds the rule (once) whenever the apps are downloaded or updated, so it can't be lost.
+
 ## [1.9.2] – 2026-12-14
 
 ### Added
